@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ფუსფუსა სახელოსნო — საახალწლო მოგზაურობა საქართველოსა და მსოფლიოში</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <!-- ფონური ფიფქები -->
+  <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
+
+  <!-- თავსართი -->
+  <header class="site-header">
+    <div class="brand" onclick="switchScreen('home')" role="button" tabindex="0" aria-label="მთავარ გვერდზე დაბრუნება">
+      <div class="brand-emblem">
+        <img src="logo.png" alt="ფუსფუსა სახელოსნოს ლოგო" class="brand-logo" />
+      </div>
+      <div class="brand-text">
+        <h1>ფუსფუსა სახელოსნო — შევიმეცნებთ, ვზრუნავთ, ვქმნით</h1>
+        <p class="brand-sub">საახალწლო მოგზაურობა საქართველოსა და მსოფლიოში</p>
+      </div>
+    </div>
+
+    <nav class="nav-controls" aria-label="მთავარი ნავიგაცია">
+      <button class="nav-btn active" data-screen="home" onclick="switchScreen('home')">მთავარი</button>
+      <button class="nav-btn" data-screen="georgia" onclick="switchScreen('georgia')">საქართველო</button>
+      <button class="nav-btn" data-screen="world" onclick="switchScreen('world')">მსოფლიო</button>
+      <button class="nav-btn" data-screen="games" onclick="switchScreen('games')">თამაშები</button>
+      <button class="sound-btn" id="soundToggle" onclick="toggleSound()" aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" fill="currentColor"/>
+        </svg>
+        <span id="soundLabel">ხმა: ჩართულია</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- ეკრანი 1: მთავარი გვერდი -->
+    <section id="screen-home" class="screen active" aria-label="მთავარი გვერდი">
+      <div class="hero-banner">
+        <div class="hero-illustration">
+          <div class="hero-video-wrap">
+            <video id="homeHeroVideo" class="hero-video" muted playsinline controls preload="metadata">
+              <source src="1.mp4" type="video/mp4" />
+            </video>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-cta-wrap" style="gap:12px;flex-wrap:wrap;">
+        <button id="playHeroVideoBtn" type="button" class="action-btn btn-gold home-cta-btn">
+          ვიდეოს გაშვება
+        </button>
+        <button id="traditionsCtaBtn" type="button" class="action-btn btn-green home-cta-btn" onclick="switchScreen('georgia')" hidden>
+          შევიმეცნებთ ტრადიციებს
+        </button>
+      </div>
+
+      <script>
+        (function () {
+          const video = document.getElementById('homeHeroVideo');
+          const playBtn = document.getElementById('playHeroVideoBtn');
+          const nextBtn = document.getElementById('traditionsCtaBtn');
+          if (!video || !playBtn || !nextBtn) return;
+
+          playBtn.addEventListener('click', function () {
+            video.play();
+            playBtn.hidden = true;
+          });
+
+          video.addEventListener('play', function () {
+            playBtn.hidden = true;
+          });
+
+          video.addEventListener('pause', function () {
+            if (!video.ended) {
+              playBtn.hidden = false;
+            }
+          });
+
+          video.addEventListener('ended', function () {
+            playBtn.hidden = true;
+            nextBtn.hidden = false;
+          });
+        })();
+      </script>
+    </section>
+
+    <!-- ეკრანი 2: საქართველოს საახალწლო რუკა -->
+    <section id="screen-georgia" class="screen" aria-labelledby="geoHeading">
+      <div class="section-intro">
+        <h2 id="geoHeading">საქართველოს საახალწლო რუკა</h2>
+        <p>დააჭირე რუკაზე მონიშნულ კუთხეს ან ღილაკს, წაიკითხე ტრადიცია და მორთე შენი ჩიჩილაკი!</p>
+      </div>
+
+      <div class="geo-layout">
+        <!-- დიდი ზომის ინტერაქტიული რუკა -->
+        <div class="panel map-panel">
+          <div class="georgia-map-wrap">
+            <div class="georgia-map-canvas">
+              <img src="assets/images/georgia-map.png" alt="საქართველოს კონტურული რუკა" class="georgia-map-img" />
+              <svg class="georgia-pins-overlay" viewBox="0 0 512 261" role="img" aria-label="საქართველოს საახალწლო რეგიონების ინტერაქტიული რუკა">
+                <g id="mapPinsLayer"></g>
+              </svg>
+              <!-- ამომხტარი ბუშტი რუკაზე წერტილის გასწვრივ (ეკო / ბითი) -->
+              <div id="mapCalloutBubble" class="map-callout-bubble" hidden role="dialog" aria-live="polite">
+                <svg class="map-callout-ornament" viewBox="0 0 36 36" width="28" height="28" aria-hidden="true">
+                  <ellipse cx="13" cy="21" rx="8" ry="4.5" transform="rotate(-25 13 21)" fill="#1E5631" />
+                  <ellipse cx="23" cy="21" rx="8" ry="4.5" transform="rotate(25 23 21)" fill="#2D7344" />
+                  <circle cx="18" cy="14" r="3.6" fill="#C83E3B" />
+                  <circle cx="14.5" cy="17.5" r="2.8" fill="#E5A93C" />
+                  <circle cx="21.5" cy="17.5" r="2.8" fill="#C83E3B" />
+                </svg>
+                <button type="button" class="map-callout-close" onclick="closeMapCallout()" aria-label="დახურვა">×</button>
+                <div class="map-callout-head">
+                  <img id="calloutAvatar" src="დედამიწა.png" alt="ეკო" class="map-callout-avatar" />
+                  <div class="map-callout-meta">
+                    <span id="calloutSpeaker" class="map-callout-speaker">ეკო</span>
+                    <div id="calloutRegionTitle" class="map-callout-region"></div>
+                  </div>
+                </div>
+                <p id="calloutText" class="map-callout-text"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="region-buttons" id="regionButtons" role="tablist" aria-label="საქართველოს რეგიონები"></div>
+        </div>
+
+        <!-- არჩეული კუთხის ტრადიციის ბარათი -->
+        <div class="panel region-detail-panel">
+          <div class="region-info-box" id="regionInfoBox">
+            <div class="region-info-grid">
+              <div class="region-illustration" id="regIllustration" aria-hidden="true"></div>
+              <div class="region-text">
+                <span class="region-subtag" id="regSubtitle"></span>
+                <h3 id="regTitle"></h3>
+                <p id="regDesc"></p>
+              </div>
+            </div>
+
+            <div class="mekvle-actions">
+              <button class="action-btn btn-gold" onclick="showMekvle()">მოვუსმინოთ მეკვლის დალოცვას</button>
+            </div>
+            <div class="mekvle-quote" id="mekvleQuote" hidden>
+              „შემოვდგი ფეხი, გწყალობდეთ ღმერთი, ფეხი ჩემი — კვალი ანგელოზისა!“
+            </div>
+          </div>
+        </div>
+
+        <!-- მარჯვენა მხარე: მორთე შენი ჩიჩილაკი -->
+        <div class="panel chichilaki-panel">
+          <div class="panel-header-inline">
+            <h2>მორთე შენი ჩიჩილაკი</h2>
+            <span class="ornament-counter" id="ornamentCount">სამკაული: 0</span>
+          </div>
+          <p class="panel-hint">აირჩიე სამკაული და დააწკაპუნე პირდაპირ ჩიჩილაკზე მის მოსართავად!</p>
+
+          <div class="decor-tools" role="group" aria-label="სამკაულის არჩევა">
+            <button class="decor-tool active" data-type="berry" onclick="selectDecorTool('berry', this)">
+              <span class="dot dot-red"></span> წითელი კურკანტელა
+            </button>
+            <button class="decor-tool" data-type="leaf" onclick="selectDecorTool('leaf', this)">
+              <span class="dot dot-green"></span> სუროს ფოთოლი
+            </button>
+            <button class="decor-tool" data-type="sweet" onclick="selectDecorTool('sweet', this)">
+              <span class="dot dot-gold"></span> ჩირი და ტკბილეული
+            </button>
+          </div>
+
+          <div class="chichilaki-stage">
+            <svg class="chichilaki-svg" id="chichilakiSvg" viewBox="0 0 240 270" role="img" aria-label="ჩიჩილაკის მოსართავი დაფა">
+              <!-- სითბოს ჰალო -->
+              <circle cx="120" cy="140" r="102" fill="#FDF8F2" />
+              <!-- სადგამი -->
+              <rect x="85" y="232" width="70" height="16" rx="8" fill="#8B5A2B" />
+              <rect x="112" y="48" width="16" height="186" rx="4" fill="#D2A679" />
+              <!-- ჯვარი წვერზე -->
+              <rect x="116" y="14" width="8" height="28" rx="3" fill="#8B5A2B" />
+              <rect x="106" y="22" width="28" height="7" rx="3" fill="#8B5A2B" />
+              <!-- ბურბუშელების კონუსი -->
+              <path id="chichilakiBody" d="M120 34 C100 72, 74 132, 52 216 Q120 232 188 216 C166 132, 140 72, 120 34 Z"
+                fill="#F7E8CC" stroke="#D9B67C" stroke-width="3.5" stroke-linejoin="round" />
+              <!-- ხვეული ბურბუშელების ტექსტურა -->
+              <path d="M98 84 Q120 98 142 84 M82 124 Q120 142 158 124 M68 166 Q120 186 172 166 M58 202 Q120 220 182 202"
+                stroke="#DFBE88" stroke-width="3" fill="none" stroke-linecap="round" />
+              <!-- დამატებული სამკაულები -->
+              <g id="ornamentsLayer"></g>
+            </svg>
+          </div>
+
+          <div class="decor-actions">
+            <button class="decor-secondary-btn" onclick="quickAddOrnament()">ავტომატურად დამატება</button>
+            <button class="decor-secondary-btn" onclick="undoOrnament()">ბოლოს წაშლა</button>
+            <button class="decor-secondary-btn danger" onclick="clearOrnaments()">გასუფთავება</button>
+          </div>
+        </div>
+
+        <!-- ყველა კუთხის ტრადიციის მოკლე მიმოხილვა -->
+        <div class="panel regions-overview-panel">
+          <h2>საქართველოს კუთხეების საახალწლო ტრადიციები (მოკლე მიმოხილვა)</h2>
+          <p class="panel-hint">დააჭირე ნებისმიერ კუთხეს, რომ რუკაზეც მოინიშნოს.</p>
+          <div id="regionsOverviewList" class="regions-overview-grid"></div>
+        </div>
+      </div>
+
+      <script>
+        (function () {
+          const BUBBLE_ID = 'mapCalloutBubble';
+          const MASCOT_ID = 'mascotBox';
+
+          // კოორდინატები 512x261 viewBox-დან პროცენტებში (x/512*100, y/261*100)
+          const COORDS = {
+            'abkhazia': [18.0, 21.5],
+            'samegrelo': [29.7, 46.0],
+            'svaneti': [38.3, 28.4],
+            'guria': [29.7, 60.5],
+            'adjara': [28.5, 71.3],
+            'imereti': [43.4, 55.9],
+            'racha': [47.3, 39.1],
+            'lechkhumi': [37.9, 42.1],
+            'samtskhe-javakheti': [46.1, 78.2],
+            'shida-kartli': [58.2, 56.7],
+            'kvemo-kartli': [64.1, 81.2],
+            'kakheti': [84.8, 69.0],
+            'mtiuleti': [62.5, 43.7],
+            'khevsureti': [71.9, 36.0],
+            'tusheti': [79.7, 44.4],
+            'khevi': [64.5, 33.7],
+            'pshav-khevsureti': [69.5, 46.0],
+            'pshabi': [69.5, 46.0],
+            'erusheti': [34.8, 85.8],
+            'klarjeti': [18.8, 82.0],
+            'tao': [27.0, 92.0]
+          };
+
+          let speakerToggle = false;
+
+          function syncMascotVisibility() {
+            const mascot = document.getElementById(MASCOT_ID);
+            const geoScreen = document.getElementById('screen-georgia');
+            if (!mascot || !geoScreen) return;
+            const isGeoActive = geoScreen.classList.contains('active') && !geoScreen.hidden;
+            mascot.style.display = isGeoActive ? 'none' : '';
+          }
+
+          window.closeMapCallout = function () {
+            const bubble = document.getElementById(BUBBLE_ID);
+            if (bubble) bubble.hidden = true;
+          };
+
+          window.showRegionCalloutAt = function (regionId, regionName, traditionText, customX, customY) {
+            const bubble = document.getElementById(BUBBLE_ID);
+            const canvas = document.querySelector('#screen-georgia .georgia-map-canvas');
+            if (!bubble || !canvas) return;
+
+            speakerToggle = !speakerToggle;
+            const useEko = speakerToggle;
+            const avatar = document.getElementById('calloutAvatar');
+            const speaker = document.getElementById('calloutSpeaker');
+            const titleEl = document.getElementById('calloutRegionTitle');
+            const textEl = document.getElementById('calloutText');
+
+            if (avatar) {
+              avatar.src = useEko ? 'დედამიწა.png' : 'ტექნოლოგია.png';
+              avatar.alt = useEko ? 'ეკო' : 'ბითი';
+            }
+            if (speaker) {
+              speaker.textContent = useEko ? 'ეკო' : 'ბითი';
+            }
+            if (titleEl) {
+              titleEl.textContent = regionName || '';
+            }
+            if (textEl) {
+              textEl.textContent = traditionText || '';
+            }
+
+            let px = 50;
+            let py = 45;
+            if (typeof customX === 'number' && typeof customY === 'number') {
+              px = customX;
+              py = customY;
+            } else {
+              const found = (typeof GEORGIA_REGIONS_FULL !== 'undefined')
+                ? GEORGIA_REGIONS_FULL.find((r) => r.id === regionId)
+                : null;
+              if (found && typeof found.x === 'number' && typeof found.y === 'number') {
+                px = (found.x / 512) * 100;
+                py = (found.y / 261) * 100;
+              } else if (regionId && COORDS[regionId]) {
+                px = COORDS[regionId][0];
+                py = COORDS[regionId][1];
+              }
+            }
+
+            bubble.hidden = false;
+
+            const canvasRect = canvas.getBoundingClientRect();
+            const bubbleRect = bubble.getBoundingClientRect();
+            const anchorX = (px / 100) * canvasRect.width;
+            const anchorY = (py / 100) * canvasRect.height;
+
+            let left = anchorX + 14;
+            if (left + bubbleRect.width > canvasRect.width - 8) {
+              left = Math.max(8, anchorX - bubbleRect.width - 14);
+            }
+
+            let top = anchorY - bubbleRect.height / 2;
+            top = Math.max(8, Math.min(top, canvasRect.height - bubbleRect.height - 8));
+
+            bubble.style.left = left + 'px';
+            bubble.style.top = top + 'px';
+          };
+
+          function extractRegionInfo(el) {
+            if (!el) return null;
+            const id = el.dataset.region || el.dataset.id || el.getAttribute('data-region') || '';
+            const cardText = el.querySelector('p') ? el.querySelector('p').textContent.trim() : '';
+            const cardTitle = el.querySelector('h4, h3') ? el.querySelector('h4, h3').textContent.trim() : '';
+            const textEl = el.querySelector('text');
+            const labelText = cardTitle || (textEl ? textEl.textContent.trim() : el.textContent.trim());
+
+            let tradition = cardText;
+            if (!tradition && typeof GEORGIA_REGIONS_FULL !== 'undefined') {
+              const found = GEORGIA_REGIONS_FULL.find((r) => r.id === id || r.name === labelText);
+              if (found) tradition = found.tradition;
+            }
+            if (!tradition) {
+              const regDescEl = document.getElementById('regDesc');
+              tradition = regDescEl ? regDescEl.textContent.trim() : '';
+            }
+
+            return { id, name: labelText, tradition };
+          }
+
+          document.addEventListener('click', function (e) {
+            const target = e.target.closest('.map-region-node, [data-region], #regionButtons button, .region-summary-card');
+            if (target && document.getElementById('screen-georgia')?.contains(target)) {
+              const info = extractRegionInfo(target);
+              if (info && (info.name || info.tradition)) {
+                setTimeout(function () {
+                  const regDescEl = document.getElementById('regDesc');
+                  const regTitleEl = document.getElementById('regTitle');
+                  const finalTitle = (regTitleEl && regTitleEl.textContent.trim()) || info.name;
+                  const finalText = info.tradition || (regDescEl && regDescEl.textContent.trim()) || '';
+                  window.showRegionCalloutAt(info.id, finalTitle, finalText);
+                }, 30);
+              }
+            }
+
+            if (e.target.closest('[onclick*="switchScreen"]')) {
+              setTimeout(syncMascotVisibility, 20);
+            }
+          });
+
+          const geoEl = document.getElementById('screen-georgia');
+          if (geoEl && typeof MutationObserver !== 'undefined') {
+            new MutationObserver(syncMascotVisibility).observe(geoEl, {
+              attributes: true,
+              attributeFilter: ['class', 'hidden']
+            });
+          }
+          syncMascotVisibility();
+        })();
+      </script>
+    </section>
+
+    <!-- ეკრანი 3: მსოფლიოს საახალწლო ტრადიციები -->
+    <section id="screen-world" class="screen" aria-labelledby="worldHeading">
+      <div class="section-intro">
+        <h2 id="worldHeading">მსოფლიოს საახალწლო ტრადიციები</h2>
+        <p>აღმოაჩინე 6 ქვეყნის საოცარი საახალწლო წესი. თითოეულ ბარათზე განთავსებულია მოკლე ვიდეოს ჩარჩო და თბილი ილუსტრაცია.</p>
+      </div>
+      <div class="world-grid" id="worldGrid"></div>
+    </section>
+
+    <!-- ეკრანი 4: სახალისო აქტივობები და ინტერაქტივი -->
+    <section id="screen-games" class="screen" aria-labelledby="gamesHeading">
+      <div class="section-intro">
+        <h2 id="gamesHeading">სახალისო გამოწვევები და თამაშები</h2>
+        <p>გამოსცადე სისწრაფე, მეხსიერება და აღმოაჩინე, რა აერთიანებს მსოფლიოს ხალხების საახალწლო სურვილებს!</p>
+      </div>
+
+      <div class="games-tabs" role="tablist">
+        <button class="game-tab-btn active" onclick="switchGame(2, this)">1. შეადარე და დააწყვილე</button>
+        <button class="game-tab-btn" onclick="switchGame(3, this)">2. იპოვე საერთო აზრი!</button>
+        <button class="game-tab-btn" onclick="switchGame(4, this)">3. ნაძვისხე vs ჩიჩილაკი</button>
+      </div>
+
+      <!-- თამაში 1: შეადარე და დააწყვილე -->
+      <div id="game-2" class="game-area">
+        <div class="match-header">
+          <div>
+            <h3>შეადარე და დააწყვილე</h3>
+            <p class="game-desc">გადმოიტანე ტრადიცია შესაბამის ქვეყანაზე (Drag &amp; Drop) ან ჯერ მარცხნივ დააჭირე და მერე მარჯვნივ!</p>
+          </div>
+          <span class="match-score-pill" id="matchScore">დაწყვილებულია: 0 / 5</span>
+        </div>
+
+        <div class="match-columns">
+          <div class="match-col">
+            <h4 class="col-label">ტრადიცია</h4>
+            <div id="matchLeft" class="match-list"></div>
+          </div>
+          <div class="match-col">
+            <h4 class="col-label">ქვეყანა</h4>
+            <div id="matchRight" class="match-list"></div>
+          </div>
+        </div>
+
+        <div class="game-footer-actions">
+          <button class="action-btn btn-green" onclick="initMatchGame()">თავიდან დაწყება</button>
+        </div>
+      </div>
+
+      <!-- თამაში 3: იპოვე საერთო აზრი -->
+      <div id="game-3" class="game-area" hidden>
+        <div class="match-header">
+          <div>
+            <h3>იპოვე საერთო აზრი!</h3>
+            <p class="game-desc">უპასუხე 3 კითხვას და აღმოაჩინე, როგორ ჰგავს სხვადასხვა ქვეყნის საახალწლო ტრადიციები ერთმანეთს.</p>
+          </div>
+          <span class="match-score-pill" id="quizScore">სწორი პასუხი: 0 / 3</span>
+        </div>
+        <div id="quizContainer" class="quiz-list"></div>
+        <div class="game-footer-actions">
+          <button class="action-btn btn-gold" onclick="initQuizGame()">კითხვების თავიდან გავლა</button>
+        </div>
+      </div>
+
+      <!-- თამაში 4: ნაძვისხე vs ჩიჩილაკი (გუნდური ლაივ დაფა) -->
+      <div id="game-4" class="game-area" hidden>
+        <div class="match-header">
+          <div>
+            <h3>გუნდური გამოწვევა: ნაძვისხე vs ჩიჩილაკი</h3>
+            <p class="game-desc">მოსწავლეები წერენ დამახსოვრებულ ტრადიციებს და ბარათებით რთავენ დიდ ნაძვისხეს ან ჩიჩილაკს.</p>
+          </div>
+          <div class="team-view-switcher" role="group" aria-label="ხედის არჩევა">
+            <button type="button" class="region-btn active" data-view="both" onclick="setTeamView('both', this)">ორივე</button>
+            <button type="button" class="region-btn" data-view="student" onclick="setTeamView('student', this)">მოსწავლე</button>
+            <button type="button" class="region-btn" data-view="monitor" onclick="setTeamView('monitor', this)">მონიტორი</button>
+          </div>
+        </div>
+
+        <div class="team-game-layout">
+          <div id="teamStudentPanel" class="team-student-panel">
+            <h4>დაამატე მოსართავი ბარათი</h4>
+            <div class="team-form-grid">
+              <label class="team-field team-field-full">
+                <span>აირჩიე გუნდი</span>
+                <select id="teamSelect" class="team-input">
+                  <option value="tree">ნაძვისხის გუნდი</option>
+                  <option value="chichilaki">ჩიჩილაკის გუნდი</option>
+                </select>
+              </label>
+
+              <label class="team-field team-field-full">
+                <span>დამახსოვრებული ტრადიცია (ბარათის ტექსტი)</span>
+                <textarea id="traditionCardInput" class="team-input team-textarea" rows="3" placeholder="ჩაწერე ტრადიცია, რითაც მოირთვება ხე ან ჩიჩილაკი..." maxlength="200"></textarea>
+              </label>
+            </div>
+
+            <div class="team-form-actions">
+              <button type="button" class="action-btn btn-green" onclick="submitTeamTradition()">ბარათის დამატება</button>
+              <span id="teamSubmitMsg" class="team-submit-msg" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <div id="teamMonitorPanel" class="team-monitor-panel">
+            <div class="team-monitor-top" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+              <div>
+                <h4 style="margin:0;">საერთო დაფა — <span id="activeRoundLabel">მიმდინარე გუნდები</span></h4>
+                <small style="color:#4A5A50;">ახალი გუნდის შემოსვლისას შეგიძლია წინა მორთული ერთი ღილაკით წაშალო.</small>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input id="nextRoundNameInput" type="text" class="team-input" placeholder="აქტიური გუნდის სახელი / რაუნდი" style="width:225px;padding:8px 10px;" maxlength="40" />
+                <button type="button" class="action-btn btn-gold" onclick="startNewTeamRound()">ახალი გუნდის დაწყება (ძველის წაშლა)</button>
+                <button type="button" class="decor-secondary-btn danger" onclick="clearTeamCards()">ყველა ბარათის გასუფთავება</button>
+              </div>
+            </div>
+
+            <div class="team-columns" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;margin-top:16px;">
+              <!-- დიდი ნაძვისხე -->
+              <div class="team-board team-tree" style="background:#F4FBF6;border:2px solid #1E5631;border-radius:18px;padding:16px;">
+                <div class="team-board-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <div class="team-board-title">
+                    <span>ნაძვისხის გუნდი</span>
+                  </div>
+                  <span class="team-count-badge" id="treeCardCount">0</span>
+                </div>
+
+                <div class="ornament-tree-stage" style="position:relative;width:100%;min-height:440px;display:flex;justify-content:center;align-items:center;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #D6EAD9;padding:8px;">
+                  <img src="ნაძვისხე.png" alt="ნაძვისხე" onerror="this.alt='სურათი ვერ ჩაიტვირთა: ნაძვისხე.png'" style="max-height:440px;max-width:100%;width:auto;object-fit:contain;display:block;" />
+                  <div id="treeOrnamentsOverlay" style="position:absolute;inset:0;pointer-events:none;"></div>
+                </div>
+
+                <ul id="treeCardsList" class="team-cards-list" style="margin-top:12px;"></ul>
+              </div>
+
+              <!-- დიდი ჩიჩილაკი -->
+              <div class="team-board team-chichilaki" style="background:#FFF9EE;border:2px solid #C88A2B;border-radius:18px;padding:16px;">
+                <div class="team-board-head" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                  <div class="team-board-title">
+                    <span>ჩიჩილაკის გუნდი</span>
+                  </div>
+                  <span class="team-count-badge" id="chichilakiCardCount">0</span>
+                </div>
+
+                <div class="ornament-tree-stage" style="position:relative;width:100%;min-height:440px;display:flex;justify-content:center;align-items:center;background:#FFFFFF;border-radius:14px;overflow:hidden;border:1px solid #EEDBB8;padding:8px;">
+                  <img src="ჩიჩილაკი.png" alt="ჩიჩილაკი" onerror="this.alt='სურათი ვერ ჩაიტვირთა: ჩიჩილაკი.png'" style="max-height:440px;max-width:100%;width:auto;object-fit:contain;display:block;" />
+                  <div id="chichilakiOrnamentsOverlay" style="position:absolute;inset:0;pointer-events:none;"></div>
+                </div>
+
+                <ul id="chichilakiCardsList" class="team-cards-list" style="margin-top:12px;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          (function () {
+            const STORAGE_KEY = 'fusfusaTeamGameV2';
+            const DB_URL = 'https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/treeVsChichilaki.json';
+            let pollTimer = null;
+            let isSubmitting = false;
+
+            // მოსართავი ბარათების კოორდინატები ნაძვისხისა და ჩიჩილაკის კონტურის შიგნით (%)
+            const TREE_SPOTS = [
+              [50, 22], [42, 34], [58, 34], [35, 48], [50, 47], [65, 48],
+              [28, 63], [43, 61], [57, 61], [72, 63], [35, 77], [50, 76], [65, 77]
+            ];
+
+            const CHICHILAKI_SPOTS = [
+              [50, 22], [42, 33], [58, 33], [36, 45], [50, 44], [64, 45],
+              [32, 57], [45, 56], [56, 56], [68, 57], [39, 67], [51, 66], [62, 67]
+            ];
+
+            function escapeHtml(str) {
+              return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            }
+
+            function loadLocal() {
+              try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return parsed && typeof parsed === 'object'
+                  ? {
+                      roundName: parsed.roundName || 'მიმდინარე გუნდები',
+                      tree: Array.isArray(parsed.tree) ? parsed.tree : [],
+                      chichilaki: Array.isArray(parsed.chichilaki) ? parsed.chichilaki : []
+                    }
+                  : { roundName: 'მიმდინარე გუნდები', tree: [], chichilaki: [] };
+              } catch (_) {
+                return { roundName: 'მიმდინარე გუნდები', tree: [], chichilaki: [] };
+              }
+            }
+
+            function saveLocal(data) {
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+              } catch (_) {}
+            }
+
+            function normalizeDbData(raw) {
+              const fallbackRound = loadLocal().roundName;
+              const result = { roundName: fallbackRound, tree: [], chichilaki: [] };
+              if (!raw || typeof raw !== 'object') return result;
+              if (typeof raw.roundName === 'string' && raw.roundName.trim()) {
+                result.roundName = raw.roundName.trim();
+              }
+              ['tree', 'chichilaki'].forEach((team) => {
+                const group = raw[team];
+                if (group && typeof group === 'object') {
+                  result[team] = Object.entries(group)
+                    .map(([key, val]) => ({
+                      id: key,
+                      author: (val && val.author) || '',
+                      text: (val && val.text) || '',
+                      createdAt: (val && val.createdAt) || 0
+                    }))
+                    .filter((item) => item.text)
+                    .sort((a, b) => a.createdAt - b.createdAt);
+                }
+              });
+              return result;
+            }
+
+            async function fetchFromFirebase() {
+              try {
+                const res = await fetch(DB_URL, { cache: 'no-store' });
+                if (!res.ok) return loadLocal();
+                const json = await res.json();
+                if (!json) {
+                  const local = loadLocal();
+                  return { roundName: local.roundName, tree: [], chichilaki: [] };
+                }
+                const normalized = normalizeDbData(json);
+                saveLocal(normalized);
+                return normalized;
+              } catch (_) {
+                return loadLocal();
+              }
+            }
+
+            async function pushToFirebase(team, payload) {
+              const teamUrl = `https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/treeVsChichilaki/${team}.json`;
+              const res = await fetch(teamUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+              });
+              return res.ok;
+            }
+
+            async function setRoundInFirebase(roundName) {
+              const roundUrl = 'https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/treeVsChichilaki/roundName.json';
+              await fetch(roundUrl, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(roundName)
+              });
+            }
+
+            function renderOverlayCards(containerId, items, spots, accentColor) {
+              const overlay = document.getElementById(containerId);
+              if (!overlay) return;
+              overlay.innerHTML = items.map((item, idx) => {
+                const spot = spots[idx % spots.length];
+                const shortText = item.text.length > 42 ? item.text.slice(0, 42) + '…' : item.text;
+                const authorLine = (item.author && item.author !== 'მოსწავლე')
+                  ? `<div style="font-weight:800;color:${accentColor};">${escapeHtml(item.author)}</div>`
+                  : '';
+                return `<div style="position:absolute;left:${spot[0]}%;top:${spot[1]}%;transform:translate(-50%,-50%);background:rgba(255,253,249,0.96);border:2px solid ${accentColor};border-radius:10px;padding:4px 8px;max-width:136px;box-shadow:0 4px 12px rgba(0,0,0,0.16);font-size:0.74rem;line-height:1.25;color:#1A241E;">
+                  ${authorLine}
+                  <div>${escapeHtml(shortText)}</div>
+                </div>`;
+              }).join('');
+            }
+
+            function renderData(data) {
+              const treeList = document.getElementById('treeCardsList');
+              const chichiList = document.getElementById('chichilakiCardsList');
+              const treeCount = document.getElementById('treeCardCount');
+              const chichiCount = document.getElementById('chichilakiCardCount');
+              const roundLabel = document.getElementById('activeRoundLabel');
+
+              if (roundLabel) roundLabel.textContent = data.roundName || 'მიმდინარე გუნდები';
+              if (treeCount) treeCount.textContent = data.tree.length;
+              if (chichiCount) chichiCount.textContent = data.chichilaki.length;
+
+              renderOverlayCards('treeOrnamentsOverlay', data.tree, TREE_SPOTS, '#1E5631');
+              renderOverlayCards('chichilakiOrnamentsOverlay', data.chichilaki, CHICHILAKI_SPOTS, '#C88A2B');
+
+              const makeItems = (arr) => arr.slice().reverse().map((item) => {
+                const prefix = (item.author && item.author !== 'მოსწავლე')
+                  ? `<strong>${escapeHtml(item.author)}:</strong> `
+                  : '';
+                return `<li class="team-card-item">${prefix}${escapeHtml(item.text)}</li>`;
+              }).join('');
+
+              if (treeList) treeList.innerHTML = makeItems(data.tree);
+              if (chichiList) chichiList.innerHTML = makeItems(data.chichilaki);
+            }
+
+            async function refreshCards() {
+              if (isSubmitting) return;
+              const data = await fetchFromFirebase();
+              if (isSubmitting) return;
+              renderData(data);
+            }
+
+            window.setTeamView = function (mode, btnEl) {
+              const studentPanel = document.getElementById('teamStudentPanel');
+              const monitorPanel = document.getElementById('teamMonitorPanel');
+              if (!studentPanel || !monitorPanel) return;
+
+              if (mode === 'student') {
+                studentPanel.hidden = false;
+                monitorPanel.hidden = true;
+              } else if (mode === 'monitor') {
+                studentPanel.hidden = true;
+                monitorPanel.hidden = false;
+              } else {
+                studentPanel.hidden = false;
+                monitorPanel.hidden = false;
+              }
+
+              document.querySelectorAll('.team-view-switcher .region-btn').forEach((b) => {
+                b.classList.toggle('active', b === btnEl || b.dataset.view === mode);
+              });
+              refreshCards();
+            };
+
+            window.submitTeamTradition = async function () {
+              const teamEl = document.getElementById('teamSelect');
+              const textEl = document.getElementById('traditionCardInput');
+              const msgEl = document.getElementById('teamSubmitMsg');
+              if (!teamEl || !textEl) return;
+
+              const text = textEl.value.trim();
+              if (!text) {
+                if (msgEl) msgEl.textContent = 'გთხოვთ, ჩაწეროთ ტრადიცია.';
+                return;
+              }
+
+              const team = teamEl.value === 'chichilaki' ? 'chichilaki' : 'tree';
+              const payload = { text, createdAt: Date.now() };
+
+              isSubmitting = true;
+              try {
+                const local = loadLocal();
+                local[team].push({ ...payload, id: String(Date.now()) });
+                saveLocal(local);
+                renderData(local);
+
+                textEl.value = '';
+                if (msgEl) msgEl.textContent = 'ბარათით მოირთო!';
+
+                await pushToFirebase(team, payload);
+                isSubmitting = false;
+                await refreshCards();
+              } catch (_) {
+                if (msgEl) msgEl.textContent = 'შეინახა ლოკალურად (ბაზასთან კავშირი გადამოწმდება).';
+              } finally {
+                isSubmitting = false;
+              }
+            };
+
+            async function wipeAllCards(nextRoundName) {
+              const fresh = {
+                roundName: nextRoundName || 'ახალი გუნდები',
+                tree: [],
+                chichilaki: []
+              };
+              saveLocal(fresh);
+              renderData(fresh);
+              try {
+                await fetch(DB_URL, { method: 'DELETE' });
+                await setRoundInFirebase(fresh.roundName);
+              } catch (_) {}
+            }
+
+            window.startNewTeamRound = async function () {
+              const inputEl = document.getElementById('nextRoundNameInput');
+              const customName = inputEl ? inputEl.value.trim() : '';
+              const roundTitle = customName || ('ახალი გუნდი (' + new Date().toLocaleTimeString('ka-GE', { hour: '2-digit', minute: '2-digit' }) + ')');
+              await wipeAllCards(roundTitle);
+              if (inputEl) inputEl.value = '';
+              const msgEl = document.getElementById('teamSubmitMsg');
+              if (msgEl) msgEl.textContent = 'წინა მორთული წაიშალა, დაიწყო: ' + roundTitle;
+            };
+
+            window.clearTeamCards = async function () {
+              await wipeAllCards(loadLocal().roundName || 'მიმდინარე გუნდები');
+              const msgEl = document.getElementById('teamSubmitMsg');
+              if (msgEl) msgEl.textContent = 'მორთული სრულად გასუფთავდა.';
+            };
+
+            window.addEventListener('storage', function (e) {
+              if (e.key === STORAGE_KEY) renderData(loadLocal());
+            });
+
+            renderData(loadLocal());
+            refreshCards();
+            pollTimer = setInterval(refreshCards, 1500);
+          })();
+        </script>
+      </div>
+    </section>
+  </main>
+
+  <!-- ეკო და ბითი — ეკრანის კუთხეში -->
+  <aside class="mascot-corner" id="mascotBox" aria-live="polite">
+    <button type="button" class="mascot-toggle" id="mascotToggleBtn" onclick="toggleMascotMinimize()" aria-label="ეკოსა და ბითის ჩაკეცვა ან გაშლა" title="ჩაკეცვა / გაშლა">–</button>
+    <div class="mascot-characters">
+      <div class="mascot-svg-wrap eko-anim" title="ეკო">
+        <img src="დედამიწა.png" alt="ეკო" class="mascot-img" />
+        <span class="mascot-name">ეკო</span>
+      </div>
+
+      <div class="mascot-svg-wrap biti-anim" title="ბითი">
+        <img src="ტექნოლოგია.png" alt="ბითი" class="mascot-img" />
+        <span class="mascot-name">ბითი</span>
+      </div>
+    </div>
+
+    <div class="mascot-bubble">
+      <div class="mascot-speaker" id="mascotSpeaker">ეკო და ბითი</div>
+      <p class="mascot-text" id="mascotSpeech">
+        გამარჯობა! მზად ხარ აღმოაჩინო, როგორ ხვდებიან ახალ წელს საქართველოსა და მსოფლიოს სხვადასხვა კუთხეში?
+      </p>
+    </div>
+  </aside>
+
+  <script src="scripts/audio.js"></script>
+  <script src="scripts/data.js"></script>
+  <script src="scripts/app.js"></script>
+</body>
+</html>
