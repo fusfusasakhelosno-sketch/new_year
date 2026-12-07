@@ -2,14 +2,85 @@
 (function initApp() {
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  const ROLE_STORAGE_KEY = 'fusfusaSessionRole';
+  let activeRole = null;
   let activeRegionId = APP_DATA.regions[0].id;
-  let activeDecorTool = 'berry';
-  let ornamentCount = 0;
 
   let selectedLeftBtn = null;
   let draggedMatchId = null;
   let matchedPairsCount = 0;
   let quizAnsweredCorrect = new Set();
+
+  /* --- 0. როლის არჩევა (მოსწავლე / მასწავლებელი) --- */
+  function updateRoleUI(role) {
+    const gate = document.getElementById('roleSelectorGate');
+    const switchBtn = document.getElementById('roleSwitchBtn');
+
+    if (gate) {
+      gate.hidden = role === 'student' || role === 'monitor';
+    }
+
+    if (switchBtn) {
+      if (role === 'student') {
+        switchBtn.textContent = 'როლი: მოსწავლე';
+        switchBtn.classList.remove('is-teacher');
+      } else if (role === 'monitor') {
+        switchBtn.textContent = 'როლი: მასწავლებელი';
+        switchBtn.classList.add('is-teacher');
+      } else {
+        switchBtn.textContent = 'როლი: არჩევა';
+        switchBtn.classList.remove('is-teacher');
+      }
+    }
+
+    const commonSwitcher = document.querySelector('.common-view-switcher');
+    const teamSwitcher = document.querySelector('.team-view-switcher');
+    if (commonSwitcher) commonSwitcher.hidden = true;
+    if (teamSwitcher) teamSwitcher.hidden = true;
+
+    if (role === 'student') {
+      if (typeof window.setCommonView === 'function') window.setCommonView('student');
+      if (typeof window.setTeamView === 'function') window.setTeamView('student');
+    } else if (role === 'monitor') {
+      if (typeof window.setCommonView === 'function') window.setCommonView('monitor');
+      if (typeof window.setTeamView === 'function') window.setTeamView('monitor');
+    }
+  }
+
+  window.selectAppRole = function selectAppRole(role) {
+    if (role !== 'student' && role !== 'monitor') return;
+    SoundFX.playClick();
+    activeRole = role;
+    try {
+      sessionStorage.setItem(ROLE_STORAGE_KEY, role);
+    } catch (_) {}
+    updateRoleUI(role);
+  };
+
+  window.openRoleSelector = function openRoleSelector() {
+    SoundFX.playClick();
+    const gate = document.getElementById('roleSelectorGate');
+    if (gate) gate.hidden = false;
+  };
+
+  window.getAppRole = function getAppRole() {
+    return activeRole;
+  };
+
+  function initRoleGate() {
+    let saved = null;
+    try {
+      saved = sessionStorage.getItem(ROLE_STORAGE_KEY);
+    } catch (_) {}
+
+    if (saved === 'student' || saved === 'monitor') {
+      activeRole = saved;
+      updateRoleUI(saved);
+    } else {
+      activeRole = null;
+      updateRoleUI(null);
+    }
+  }
 
   /* --- 1. მთავარი ეკრანების გადართვა --- */
   window.switchScreen = function switchScreen(screenId) {
@@ -33,7 +104,7 @@
     } else if (screenId === 'georgia') {
       sayMascot(
         'ეკო',
-        'დააჭირე საქართველოს რუკაზე მონიშნულ კუთხეებს, შემდეგ კი მორთე შენი ჩიჩილაკი!'
+        'დააჭირე საქართველოს რუკაზე მონიშნულ კუთხეებს, წაიკითხე ტრადიციები და უყურე საახალწლო ვიდეოს!'
       );
     } else if (screenId === 'world') {
       sayMascot(
@@ -212,13 +283,17 @@
       circle.setAttribute('r', isSelected ? '6.2' : '4.6');
     });
 
-    document.getElementById('regSubtitle').textContent = reg.subtitle;
-    document.getElementById('regTitle').textContent = reg.title;
-    document.getElementById('regDesc').textContent = reg.desc;
-    document.getElementById('regIllustration').innerHTML = reg.svg;
+    const subEl = document.getElementById('regSubtitle');
+    const titleEl = document.getElementById('regTitle');
+    const descEl = document.getElementById('regDesc');
+    const illusEl = document.getElementById('regIllustration');
+    if (subEl) subEl.textContent = reg.subtitle;
+    if (titleEl) titleEl.textContent = reg.title;
+    if (descEl) descEl.textContent = reg.desc;
+    if (illusEl) illusEl.innerHTML = reg.svg;
 
     const quote = document.getElementById('mekvleQuote');
-    quote.hidden = true;
+    if (quote) quote.hidden = true;
   }
 
   window.showMekvle = function showMekvle() {
@@ -231,123 +306,7 @@
     );
   };
 
-  /* --- 4. ჩიჩილაკის მორთვა --- */
-  window.selectDecorTool = function selectDecorTool(type, btnEl) {
-    SoundFX.playClick();
-    activeDecorTool = type;
-    document.querySelectorAll('.decor-tool').forEach((b) => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-  };
-
-  function placeOrnamentAt(x, y, type) {
-    const layer = document.getElementById('ornamentsLayer');
-    if (!layer) return;
-
-    // მოვაქციოთ კოორდინატები ჩიჩილაკის კონუსის ფარგლებში
-    const clampedY = Math.max(54, Math.min(210, y));
-    const halfWidth = ((clampedY - 34) / 182) * 58 + 6;
-    const clampedX = Math.max(120 - halfWidth, Math.min(120 + halfWidth, x));
-
-    let node;
-    if (type === 'berry') {
-      node = document.createElementNS(SVG_NS, 'g');
-      const c1 = document.createElementNS(SVG_NS, 'circle');
-      c1.setAttribute('cx', clampedX - 2.5);
-      c1.setAttribute('cy', clampedY);
-      c1.setAttribute('r', '5.5');
-      c1.setAttribute('fill', '#C83E3B');
-      c1.setAttribute('stroke', '#8F2422');
-      c1.setAttribute('stroke-width', '1.2');
-
-      const c2 = document.createElementNS(SVG_NS, 'circle');
-      c2.setAttribute('cx', clampedX + 4);
-      c2.setAttribute('cy', clampedY + 3);
-      c2.setAttribute('r', '4.8');
-      c2.setAttribute('fill', '#D94B48');
-      c2.setAttribute('stroke', '#8F2422');
-      c2.setAttribute('stroke-width', '1.2');
-
-      node.appendChild(c1);
-      node.appendChild(c2);
-    } else if (type === 'leaf') {
-      node = document.createElementNS(SVG_NS, 'ellipse');
-      node.setAttribute('cx', clampedX);
-      node.setAttribute('cy', clampedY);
-      node.setAttribute('rx', '9');
-      node.setAttribute('ry', '4.8');
-      node.setAttribute('fill', '#1E5631');
-      node.setAttribute('stroke', '#133A20');
-      node.setAttribute('stroke-width', '1.2');
-      const angle = Math.round(Math.random() * 50 - 25);
-      node.setAttribute('transform', `rotate(${angle} ${clampedX} ${clampedY})`);
-    } else {
-      node = document.createElementNS(SVG_NS, 'rect');
-      node.setAttribute('x', clampedX - 5.5);
-      node.setAttribute('y', clampedY - 5.5);
-      node.setAttribute('width', '11');
-      node.setAttribute('height', '11');
-      node.setAttribute('rx', '3.5');
-      node.setAttribute('fill', '#E5A93C');
-      node.setAttribute('stroke', '#9A6B16');
-      node.setAttribute('stroke-width', '1.3');
-    }
-
-    node.setAttribute('class', 'ornament-pop');
-    layer.appendChild(node);
-    ornamentCount++;
-    updateOrnamentCounter();
-    SoundFX.playTone(580 + (ornamentCount % 6) * 45, 0.09, 'triangle', 0.1);
-
-    if (ornamentCount === 5) {
-      sayMascot('ბითი', 'შენი ჩიჩილაკი უკვე ძალიან ლამაზი გამოდის! კიდევ დაამატე სამკაულები.');
-    } else if (ornamentCount === 10) {
-      SoundFX.playSuccess();
-      sayMascot('ეკო', 'ბრავო! ნამდვილი სადღესასწაულო გურული ჩიჩილაკი შექმენი!');
-    }
-  }
-
-  function updateOrnamentCounter() {
-    const el = document.getElementById('ornamentCount');
-    if (el) el.textContent = 'სამკაული: ' + ornamentCount;
-  }
-
-  function initChichilakiCanvas() {
-    const svg = document.getElementById('chichilakiSvg');
-    if (!svg) return;
-
-    svg.addEventListener('click', (event) => {
-      const rect = svg.getBoundingClientRect();
-      const x = ((event.clientX - rect.left) / rect.width) * 240;
-      const y = ((event.clientY - rect.top) / rect.height) * 270;
-      placeOrnamentAt(x, y, activeDecorTool);
-    });
-  }
-
-  window.quickAddOrnament = function quickAddOrnament() {
-    const y = Math.random() * 145 + 60;
-    const halfWidth = ((y - 34) / 182) * 52;
-    const x = 120 + (Math.random() * 2 - 1) * halfWidth;
-    placeOrnamentAt(x, y, activeDecorTool);
-  };
-
-  window.undoOrnament = function undoOrnament() {
-    const layer = document.getElementById('ornamentsLayer');
-    if (!layer || !layer.lastElementChild) return;
-    layer.removeChild(layer.lastElementChild);
-    ornamentCount = Math.max(0, ornamentCount - 1);
-    updateOrnamentCounter();
-    SoundFX.playClick();
-  };
-
-  window.clearOrnaments = function clearOrnaments() {
-    const layer = document.getElementById('ornamentsLayer');
-    if (layer) layer.innerHTML = '';
-    ornamentCount = 0;
-    updateOrnamentCounter();
-    SoundFX.playClick();
-  };
-
-  /* --- 5. ეკრანი 3: მსოფლიოს საახალწლო ტრადიციები --- */
+  /* --- 4. ეკრანი 3: მსოფლიოს საახალწლო ტრადიციები --- */
   function initWorldGrid() {
     const grid = document.getElementById('worldGrid');
     if (!grid) return;
@@ -414,6 +373,7 @@
     });
     document.querySelectorAll('.game-tab-btn').forEach((b) => b.classList.remove('active'));
     if (btnEl) btnEl.classList.add('active');
+    if (activeRole === 'student') updateRoleUI('student');
   };
 
   /* თამაში 1: შეადარე და დააწყვილე (Drag & Drop + დაწკაპუნება) */
@@ -618,9 +578,9 @@
   /* --- გაშვება --- */
   initSnowflakes();
   initGeorgiaMap();
-  initChichilakiCanvas();
   initWorldGrid();
   initMatchGame();
   initQuizGame();
   initCardKeyboardNav();
+  initRoleGate();
 })();

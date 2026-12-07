@@ -14,6 +14,29 @@
   <!-- ფონური ფიფქები -->
   <div class="snow-container" id="snowContainer" aria-hidden="true"></div>
 
+  <!-- პირველი ეტაპი: როლის არჩევა (მოსწავლე / მასწავლებელი) -->
+  <div id="roleSelectorGate" class="role-gate" role="dialog" aria-modal="true" aria-labelledby="roleGateTitle">
+    <div class="role-gate-card">
+      <img src="logo.png" alt="ფუსფუსა სახელოსნო" class="role-gate-logo" />
+      <h2 id="roleGateTitle">გამარჯობა! ვინ იწყებს მოგზაურობას?</h2>
+      <p class="role-gate-subtitle">აირჩიე შენი როლი, რომ კითხვები და პასუხების დაფა სწორად გამოჩნდეს.</p>
+
+      <div class="role-options-grid">
+        <button type="button" class="role-choice-card role-student" onclick="selectAppRole('student')">
+          <img src="დედამიწა.png" alt="მოსწავლე — ეკო" class="role-choice-img" />
+          <span class="role-choice-title">მოსწავლე ვარ</span>
+          <span class="role-choice-desc">ვათვალიერებ რუკას, ვუყურებ ვიდეოებს და ვგზავნი ჩემს პასუხებს.</span>
+        </button>
+
+        <button type="button" class="role-choice-card role-teacher" onclick="selectAppRole('monitor')">
+          <img src="ტექნოლოგია.png" alt="მასწავლებელი — ბითი" class="role-choice-img" />
+          <span class="role-choice-title">მასწავლებელი ვარ</span>
+          <span class="role-choice-desc">ვმართავ კითხვებს, ვხედავ მოსწავლეების ლაივ-პასუხებს და ვასუფთავებ დაფას.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- თავსართი -->
   <header class="site-header">
     <div class="brand" onclick="switchScreen('home')" role="button" tabindex="0" aria-label="მთავარ გვერდზე დაბრუნება">
@@ -31,6 +54,9 @@
       <button class="nav-btn" data-screen="georgia" onclick="switchScreen('georgia')">საქართველო</button>
       <button class="nav-btn" data-screen="world" onclick="switchScreen('world')">მსოფლიო</button>
       <button class="nav-btn" data-screen="games" onclick="switchScreen('games')">თამაშები</button>
+      <button class="role-pill-btn" id="roleSwitchBtn" type="button" onclick="openRoleSelector()" title="როლის შეცვლა">
+        როლი: არჩევა
+      </button>
       <button class="sound-btn" id="soundToggle" onclick="toggleSound()" aria-pressed="true">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z" fill="currentColor"/>
@@ -96,7 +122,7 @@
     <section id="screen-georgia" class="screen" aria-labelledby="geoHeading">
       <div class="section-intro">
         <h2 id="geoHeading">საქართველოს საახალწლო რუკა</h2>
-        <p>დააჭირე რუკაზე მონიშნულ კუთხეს ან ღილაკს, წაიკითხე ტრადიცია და მორთე შენი ჩიჩილაკი!</p>
+        <p>დააჭირე რუკაზე მონიშნულ კუთხეს ან ღილაკს, წაიკითხე ტრადიცია და უყურე საახალწლო ვიდეოს!</p>
       </div>
 
       <div class="geo-layout">
@@ -131,75 +157,42 @@
           </div>
 
           <div class="region-buttons" id="regionButtons" role="tablist" aria-label="საქართველოს რეგიონები"></div>
+
+          <div class="mekvle-actions" style="margin-top:14px;">
+            <button type="button" class="action-btn btn-gold" onclick="showMekvle()">მოვუსმინოთ მეკვლის დალოცვას</button>
+          </div>
+          <div class="mekvle-quote" id="mekvleQuote" hidden>
+            „შემოვდგი ფეხი, გწყალობდეთ ღმერთი, ფეხი ჩემი — კვალი ანგელოზისა!“
+          </div>
         </div>
 
-        <!-- არჩეული კუთხის ტრადიციის ბარათი -->
-        <div class="panel region-detail-panel">
-          <div class="region-info-box" id="regionInfoBox">
-            <div class="region-info-grid">
-              <div class="region-illustration" id="regIllustration" aria-hidden="true"></div>
-              <div class="region-text">
-                <span class="region-subtag" id="regSubtitle"></span>
-                <h3 id="regTitle"></h3>
-                <p id="regDesc"></p>
+        <!-- სრულ სიგანეზე გაშლილი: საქართველოს საახალწლო ვიდეო -->
+        <div class="panel geo-video-panel">
+          <div class="geo-video-header">
+            <div>
+              <h2>საქართველოს საახალწლო ვიდეო</h2>
+              <p class="panel-hint" style="margin-bottom:0;">დააჭირე ქვემოთ მოცემულ ბანერს ან ღილაკს და უყურე საქართველოს საახალწლო ტრადიციების ვიდეოს Facebook-ზე.</p>
+            </div>
+            <a href="https://www.facebook.com/share/v/1Kb9gqYbjs/" target="_blank" rel="noopener noreferrer" class="action-btn btn-green">
+              ვიდეოს ნახვა Facebook-ზე
+            </a>
+          </div>
+
+          <a href="https://www.facebook.com/share/v/1Kb9gqYbjs/" target="_blank" rel="noopener noreferrer" class="geo-fb-video-box geo-fb-card-link" aria-label="საქართველოს საახალწლო ვიდეოს ნახვა Facebook-ზე">
+            <div class="geo-fb-showcase">
+              <div class="geo-fb-play-badge" aria-hidden="true">
+                <svg viewBox="0 0 80 80" width="84" height="84">
+                  <circle cx="40" cy="40" r="36" fill="#C83E3B" stroke="#FDF8F2" stroke-width="4" />
+                  <polygon points="32,24 58,40 32,56" fill="#FDF8F2" />
+                </svg>
+              </div>
+              <div class="geo-fb-showcase-text">
+                <span class="geo-fb-tag">Facebook ვიდეო • საქართველო</span>
+                <h3>უყურე საახალწლო ტრადიციების ვიდეოს</h3>
+                <p>დააწკაპუნე აქ ვიდეოს გასახსნელად</p>
               </div>
             </div>
-
-            <div class="mekvle-actions">
-              <button class="action-btn btn-gold" onclick="showMekvle()">მოვუსმინოთ მეკვლის დალოცვას</button>
-            </div>
-            <div class="mekvle-quote" id="mekvleQuote" hidden>
-              „შემოვდგი ფეხი, გწყალობდეთ ღმერთი, ფეხი ჩემი — კვალი ანგელოზისა!“
-            </div>
-          </div>
-        </div>
-
-        <!-- მარჯვენა მხარე: მორთე შენი ჩიჩილაკი -->
-        <div class="panel chichilaki-panel">
-          <div class="panel-header-inline">
-            <h2>მორთე შენი ჩიჩილაკი</h2>
-            <span class="ornament-counter" id="ornamentCount">სამკაული: 0</span>
-          </div>
-          <p class="panel-hint">აირჩიე სამკაული და დააწკაპუნე პირდაპირ ჩიჩილაკზე მის მოსართავად!</p>
-
-          <div class="decor-tools" role="group" aria-label="სამკაულის არჩევა">
-            <button class="decor-tool active" data-type="berry" onclick="selectDecorTool('berry', this)">
-              <span class="dot dot-red"></span> წითელი კურკანტელა
-            </button>
-            <button class="decor-tool" data-type="leaf" onclick="selectDecorTool('leaf', this)">
-              <span class="dot dot-green"></span> სუროს ფოთოლი
-            </button>
-            <button class="decor-tool" data-type="sweet" onclick="selectDecorTool('sweet', this)">
-              <span class="dot dot-gold"></span> ჩირი და ტკბილეული
-            </button>
-          </div>
-
-          <div class="chichilaki-stage">
-            <svg class="chichilaki-svg" id="chichilakiSvg" viewBox="0 0 240 270" role="img" aria-label="ჩიჩილაკის მოსართავი დაფა">
-              <!-- სითბოს ჰალო -->
-              <circle cx="120" cy="140" r="102" fill="#FDF8F2" />
-              <!-- სადგამი -->
-              <rect x="85" y="232" width="70" height="16" rx="8" fill="#8B5A2B" />
-              <rect x="112" y="48" width="16" height="186" rx="4" fill="#D2A679" />
-              <!-- ჯვარი წვერზე -->
-              <rect x="116" y="14" width="8" height="28" rx="3" fill="#8B5A2B" />
-              <rect x="106" y="22" width="28" height="7" rx="3" fill="#8B5A2B" />
-              <!-- ბურბუშელების კონუსი -->
-              <path id="chichilakiBody" d="M120 34 C100 72, 74 132, 52 216 Q120 232 188 216 C166 132, 140 72, 120 34 Z"
-                fill="#F7E8CC" stroke="#D9B67C" stroke-width="3.5" stroke-linejoin="round" />
-              <!-- ხვეული ბურბუშელების ტექსტურა -->
-              <path d="M98 84 Q120 98 142 84 M82 124 Q120 142 158 124 M68 166 Q120 186 172 166 M58 202 Q120 220 182 202"
-                stroke="#DFBE88" stroke-width="3" fill="none" stroke-linecap="round" />
-              <!-- დამატებული სამკაულები -->
-              <g id="ornamentsLayer"></g>
-            </svg>
-          </div>
-
-          <div class="decor-actions">
-            <button class="decor-secondary-btn" onclick="quickAddOrnament()">ავტომატურად დამატება</button>
-            <button class="decor-secondary-btn" onclick="undoOrnament()">ბოლოს წაშლა</button>
-            <button class="decor-secondary-btn danger" onclick="clearOrnaments()">გასუფთავება</button>
-          </div>
+          </a>
         </div>
 
         <!-- ყველა კუთხის ტრადიციის მოკლე მიმოხილვა -->
@@ -421,17 +414,796 @@
 
       <!-- თამაში 3: იპოვე საერთო აზრი -->
       <div id="game-3" class="game-area" hidden>
+        <style>
+          #game-3 .common-hero-card {
+            background: linear-gradient(155deg, #FFFDF9 0%, #FDF5E6 100%);
+            border: 3px solid #E5A93C;
+            border-radius: 22px;
+            padding: 22px 24px;
+            box-shadow: 0 10px 26px rgba(30, 86, 49, 0.08);
+          }
+          #game-3 .common-question-layout {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            margin-bottom: 18px;
+          }
+          #game-3 .common-illus-box {
+            flex-shrink: 0;
+            width: 132px;
+            height: 132px;
+            border-radius: 22px;
+            background: #FFFFFF;
+            border: 2.5px solid #D4E6DA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 16px rgba(30, 86, 49, 0.08);
+          }
+          #game-3 .common-q-heading {
+            font-size: 1.42rem;
+            font-weight: 800;
+            color: #1E5631;
+            line-height: 1.42;
+            margin: 0;
+          }
+          #game-3 .common-options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+          }
+          #game-3 .common-opt-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 2.5px solid #D5E2DA;
+            background: #FFFFFF;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #223329;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+          }
+          #game-3 .common-opt-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #1E5631;
+            box-shadow: 0 8px 18px rgba(30, 86, 49, 0.1);
+          }
+          #game-3 .common-opt-letter {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: #E8F3EC;
+            color: #1E5631;
+            font-weight: 800;
+            font-size: 1.05rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+          }
+          #game-3 .common-opt-btn.correct {
+            background: #E8F3EC;
+            border-color: #1E5631;
+            color: #1E5631;
+          }
+          #game-3 .common-opt-btn.correct .common-opt-letter {
+            background: #1E5631;
+            color: #FFFFFF;
+          }
+          #game-3 .common-opt-btn.wrong {
+            background: #FCECEC;
+            border-color: #C83E3B;
+            color: #C83E3B;
+          }
+          #game-3 .common-opt-btn.wrong .common-opt-letter {
+            background: #C83E3B;
+            color: #FFFFFF;
+          }
+          #game-3 .common-monitor-card {
+            background: #FFFFFF;
+            border: 2.5px solid #D5E2DA;
+            border-radius: 20px;
+            padding: 20px 22px;
+            margin-bottom: 16px;
+          }
+          #game-3 .common-winner-banner {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            border-radius: 18px;
+            padding: 14px 18px;
+            margin-bottom: 16px;
+            font-weight: 800;
+            font-size: 1.12rem;
+            border: 2.5px solid #E5A93C;
+            background: #FDF5E6;
+            color: #5E3F08;
+          }
+          #game-3 .common-answer-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #E8F3EC;
+            color: #1E5631;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+          }
+          @media (max-width: 720px) {
+            #game-3 .common-question-layout {
+              flex-direction: column;
+              text-align: center;
+            }
+            #game-3 .common-illus-box {
+              width: 108px;
+              height: 108px;
+            }
+            #game-3 .common-q-heading {
+              font-size: 1.2rem;
+            }
+            #game-3 .common-opt-btn {
+              font-size: 1rem;
+              padding: 14px 15px;
+            }
+          }
+        </style>
+
         <div class="match-header">
           <div>
             <h3>იპოვე საერთო აზრი!</h3>
-            <p class="game-desc">უპასუხე 3 კითხვას და აღმოაჩინე, როგორ ჰგავს სხვადასხვა ქვეყნის საახალწლო ტრადიციები ერთმანეთს.</p>
+            <p class="game-desc">უპასუხე ილუსტრირებულ კითხვებს და აღმოაჩინე საერთო საახალწლო აზრი!</p>
           </div>
-          <span class="match-score-pill" id="quizScore">სწორი პასუხი: 0 / 3</span>
+          <div class="team-view-switcher common-view-switcher" role="group" aria-label="ხედის არჩევა" hidden>
+            <button type="button" class="region-btn active" data-view="both" onclick="setCommonView('both', this)">ორივე</button>
+            <button type="button" class="region-btn" data-view="student" onclick="setCommonView('student', this)">მოსწავლე</button>
+            <button type="button" class="region-btn" data-view="monitor" onclick="setCommonView('monitor', this)">სამართავი გვერდი</button>
+          </div>
         </div>
-        <div id="quizContainer" class="quiz-list"></div>
-        <div class="game-footer-actions">
-          <button class="action-btn btn-gold" onclick="initQuizGame()">კითხვების თავიდან გავლა</button>
+
+        <div class="team-game-layout">
+          <!-- მოსწავლის პანელი -->
+          <div id="commonStudentPanel" class="team-student-panel">
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px;">
+              <label class="team-field" style="flex:1 1 240px;max-width:340px;">
+                <span>მოსწავლის სახელი</span>
+                <input id="commonStudentNameInput" type="text" class="team-input" placeholder="მაგ: ლუკა" maxlength="40" />
+              </label>
+              <span class="match-score-pill" id="commonQuestionCounter" style="font-size:1.05rem;padding:10px 18px;">კითხვა 1 / 5</span>
+            </div>
+
+            <div class="common-hero-card">
+              <div class="common-question-layout">
+                <div class="common-illus-box" id="commonStudentIllus" aria-hidden="true"></div>
+                <h4 id="commonStudentQuestionText" class="common-q-heading">კითხვა იტვირთება...</h4>
+              </div>
+              <div id="commonStudentOptions" class="common-options-grid"></div>
+            </div>
+
+            <div class="team-form-actions">
+              <span id="commonSubmitMsg" class="team-submit-msg" style="font-size:1.05rem;" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- მასწავლებლის სამართავი პანელი -->
+          <div id="commonMonitorPanel" class="team-monitor-panel" hidden>
+            <div class="team-monitor-top" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px;">
+              <div>
+                <h4 style="margin:0;">მასწავლებლის სამართავი გვერდი (ლაივ-პასუხები)</h4>
+                <small style="color:#4A5A50;">კითხვის შეცვლა მყისიერად განაახლებს მოსწავლეების ეკრანსაც.</small>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="match-score-pill" id="commonMonitorCounter">კითხვა 1 / 5</span>
+                <button type="button" class="decor-secondary-btn" onclick="changeCommonQuestion(-1)">წინა კითხვა</button>
+                <button type="button" class="action-btn btn-gold" style="padding:10px 16px;font-size:0.95rem;" onclick="changeCommonQuestion(1)">შემდეგი კითხვა</button>
+                <button type="button" class="decor-secondary-btn danger" onclick="clearAllCommonAnswers()">ყველა პასუხის გასუფთავება</button>
+              </div>
+            </div>
+
+            <div class="common-monitor-card">
+              <div class="common-question-layout" style="margin-bottom:14px;">
+                <div class="common-illus-box" id="commonMonitorIllus" aria-hidden="true" style="width:104px;height:104px;"></div>
+                <div style="flex:1;">
+                  <h4 id="commonMonitorQuestionText" class="common-q-heading" style="font-size:1.25rem;margin-bottom:0;"></h4>
+                </div>
+              </div>
+              <div id="commonMonitorOptions" class="common-options-grid" style="margin-bottom:12px;"></div>
+              <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+                <button type="button" class="decor-secondary-btn" id="toggleMonitorAnswerBtn" onclick="toggleMonitorAnswerReveal()" style="flex:0 0 auto;padding:7px 14px;font-size:0.88rem;">
+                  სწორი პასუხის დამალვა
+                </button>
+              </div>
+              <div id="commonMonitorExplanation" class="quiz-feedback" style="margin-top:0;font-size:1.02rem;"></div>
+            </div>
+
+            <div id="commonFirstCorrectBox" class="common-winner-banner">
+              <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" style="flex-shrink:0;">
+                <circle cx="20" cy="20" r="18" fill="#E5A93C" />
+                <path d="M20 9 L23.2 15.8 L30.6 16.8 L25.2 22 L26.5 29.4 L20 25.8 L13.5 29.4 L14.8 22 L9.4 16.8 L16.8 15.8 Z" fill="#FFFDF9" />
+              </svg>
+              <span id="commonFirstCorrectText">პირველი სწორი პასუხი: ჯერ არავის გაუგზავნია</span>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="color:#1E5631;font-size:1.06rem;">მიღებული პასუხები</strong>
+              <span class="team-count-badge" id="commonAnswersCount">0</span>
+            </div>
+            <ul id="commonAnswersList" class="team-cards-list"></ul>
+          </div>
         </div>
+
+        <script>
+          (function () {
+            const DB_URL = 'https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/commonIdea.json';
+            const BASE_URL = 'https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/commonIdea';
+            const STORAGE_KEY = 'fusfusaCommonIdeaV1';
+            const NAME_KEY = 'fusfusaCommonStudentName';
+            const LOCK_KEY = 'fusfusaCommonAnsweredMap';
+
+            const QUESTION_ILLUSTRATIONS = [
+              // 1. მეკვლე და შოტლანდიური „პირველი ფეხი“
+              `<svg viewBox="0 0 110 110" width="102" height="102">
+                <rect x="20" y="34" width="70" height="58" rx="10" fill="#FDF5E6" stroke="#1E5631" stroke-width="3"/>
+                <polygon points="12,38 55,12 98,38" fill="#C83E3B" stroke="#8F2422" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="43" y="54" width="24" height="38" rx="4" fill="#8B5A2B"/>
+                <circle cx="61" cy="73" r="2.8" fill="#E5A93C"/>
+                <circle cx="30" cy="22" r="7" fill="#E5A93C"/>
+                <path d="M74 68 L84 68 L82 82 L72 82 Z" fill="#E5A93C" stroke="#9A6B16" stroke-width="1.8"/>
+              </svg>`,
+              // 2. გოზინაყი და ესპანური ყურძენი
+              `<svg viewBox="0 0 110 110" width="102" height="102">
+                <ellipse cx="40" cy="72" rx="26" ry="13" fill="#FDF5E6" stroke="#E5A93C" stroke-width="3"/>
+                <polygon points="28,69 38,57 48,69 38,77" fill="#E5A93C" stroke="#9A6B16" stroke-width="1.8"/>
+                <polygon points="44,67 54,55 62,67 52,75" fill="#E5A93C" stroke="#9A6B16" stroke-width="1.8"/>
+                <circle cx="72" cy="40" r="9" fill="#68B944" stroke="#3C7F1F" stroke-width="2"/>
+                <circle cx="86" cy="44" r="9" fill="#68B944" stroke="#3C7F1F" stroke-width="2"/>
+                <circle cx="78" cy="56" r="9" fill="#68B944" stroke="#3C7F1F" stroke-width="2"/>
+                <path d="M78 26 Q84 18 92 22" stroke="#1E5631" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>`,
+              // 3. იაპონური ზარი და გურული ჩიჩილაკი
+              `<svg viewBox="0 0 110 110" width="102" height="102">
+                <path d="M22 68 C22 36, 56 36, 56 68 Z" fill="#E5A93C" stroke="#9A6B16" stroke-width="2.8"/>
+                <rect x="18" y="68" width="42" height="7" rx="3.5" fill="#8B5A2B"/>
+                <circle cx="39" cy="30" r="4.5" fill="#C83E3B"/>
+                <polygon points="82,22 62,82 100,82" fill="#F7E8CC" stroke="#D2A66D" stroke-width="2.5" stroke-linejoin="round"/>
+                <rect x="73" y="82" width="16" height="6" rx="3" fill="#8B5A2B"/>
+                <circle cx="78" cy="48" r="3.5" fill="#C83E3B"/>
+                <circle cx="86" cy="64" r="3.5" fill="#1E5631"/>
+              </svg>`,
+              // 4. დანიური თეფშები და სტუმართმოყვარეობა
+              `<svg viewBox="0 0 110 110" width="102" height="102">
+                <circle cx="44" cy="56" r="24" fill="#FFFDF9" stroke="#1E5631" stroke-width="3"/>
+                <circle cx="44" cy="56" r="14" fill="none" stroke="#E5A93C" stroke-width="2.2"/>
+                <path d="M39 36 L47 54 L36 73" stroke="#C83E3B" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                <path d="M74 44 C74 37, 84 37, 84 44 C84 37, 94 37, 94 44 C94 54, 84 62, 84 62 C84 62, 74 54, 74 44 Z" fill="#C83E3B"/>
+              </svg>`,
+              // 5. ბრაზილიური ტალღები, ჩინური კონვერტი და მონეტა
+              `<svg viewBox="0 0 110 110" width="102" height="102">
+                <rect x="20" y="24" width="36" height="44" rx="6" fill="#C83E3B" stroke="#E5A93C" stroke-width="2.5"/>
+                <path d="M20 34 L38 46 L56 34" fill="none" stroke="#E5A93C" stroke-width="2.2"/>
+                <circle cx="76" cy="40" r="14" fill="#E5A93C" stroke="#9A6B16" stroke-width="2.5"/>
+                <circle cx="76" cy="40" r="7" fill="none" stroke="#FFFDF9" stroke-width="1.8"/>
+                <path d="M16 82 Q28 72 40 82 T64 82 T88 82" stroke="#4B9CD3" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M22 92 Q34 82 46 92 T70 92 T94 92" stroke="#1E5631" stroke-width="3" fill="none" stroke-linecap="round"/>
+              </svg>`
+            ];
+
+            const FALLBACK_QUESTIONS = [
+              {
+                q: '1. რომელი ქვეყნის ტრადიცია ჰგავს ყველაზე მეტად ქართველ მეკვლეს?',
+                options: [
+                  'შოტლანდია — „პირველი ფეხი“',
+                  'ბრაზილია — 7 ტალღაზე გადახტომა',
+                  'დანია — თეფშების დამტვრევა'
+                ],
+                correct: 0,
+                explanation: 'მართალია! შოტლანდიაშიც პირველ სტუმარს სახლში იღბალი, სითბო და ტკბილეული შეაქვს.'
+              },
+              {
+                q: '2. რატომ ჭამენ საქართველოში გოზინაყს და ესპანეთში ყურძენს?',
+                options: [
+                  'რომ ზამთარში არ შესცივდეთ',
+                  'რომ მთელი წელი ტკბილი და ბედნიერი იყოს',
+                  'რომ ძველი თეფშები არ გატყდეს'
+                ],
+                correct: 1,
+                explanation: 'ზუსტად ასეა! ტკბილი ნიგოზი და ყურძენი ბედნიერი და სიკეთით სავსე წლის სიმბოლოა.'
+              },
+              {
+                q: '3. რა საერთო აზრი აქვს იაპონიაში 108 ზარის რეკვასა და გურიაში ჩიჩილაკის დაწვას?',
+                options: [
+                  'ძველი წლის დარდისა და ცუდი ფიქრების გატანება',
+                  'საახალწლო საჩუქრების დამალვა',
+                  'სტუმრების თოვლში მოპატიჟება'
+                ],
+                correct: 0,
+                explanation: 'ყოჩაღ! ორივე ტრადიციით ადამიანები ძველ წელს ტოვებენ წყენას და სუფთა გულით ხვდებიან ახალს.'
+              },
+              {
+                q: '4. რას გვასწავლის დანიაში თეფშების დამტვრევა და საქართველოში სტუმრიანობა?',
+                options: [
+                  'რომ ახალ წელს მეგობრები და მეზობლები ერთმანეთს სიხარულს უზიარებენ',
+                  'რომ ახალი წელი მხოლოდ მარტო უნდა აღნიშნო',
+                  'რომ ძველი ნივთები არავის სჭირდება'
+                ],
+                correct: 0,
+                explanation: 'ზუსტად ასეა! დანიაშიც და საქართველოშიც ახალი წელი ერთგული მეგობრებისა და თბილი ურთიერთობების დღესასწაულია.'
+              },
+              {
+                q: '5. რა აერთიანებს ბრაზილიაში 7 ტალღაზე გადახტომას, ჩინურ წითელ კონვერტებსა და რაჭულ მონეტიან ბაჭულს?',
+                options: [
+                  'ყველა ტრადიციით ადამიანები იღბალს, სურვილების ასრულებასა და სიხარულს იბედებენ',
+                  'ყველა ეს წესი მხოლოდ ზღვის სანაპიროზე სრულდება',
+                  'ყველგან ერთნაირ საჭმელს აცხობენ'
+                ],
+                correct: 0,
+                explanation: 'ყოჩაღ! ზღვის ტალღები, წითელი კონვერტი და მონეტიანი ბაჭული კეთილი სურვილებისა და იღბლის სიმბოლოებია.'
+              }
+            ];
+
+            const OPTION_LETTERS = ['ა', 'ბ', 'გ', 'დ'];
+            let isSubmitting = false;
+            let pollTimer = null;
+            let state = {
+              currentIndex: 0,
+              questions: {}
+            };
+
+            function getQuestions() {
+              if (typeof window.QUIZ_QUESTIONS !== 'undefined' && Array.isArray(window.QUIZ_QUESTIONS) && window.QUIZ_QUESTIONS.length) {
+                return window.QUIZ_QUESTIONS;
+              }
+              if (typeof QUIZ_QUESTIONS !== 'undefined' && Array.isArray(QUIZ_QUESTIONS) && QUIZ_QUESTIONS.length) {
+                return QUIZ_QUESTIONS;
+              }
+              if (typeof APP_DATA !== 'undefined' && Array.isArray(APP_DATA.quizQuestions) && APP_DATA.quizQuestions.length) {
+                return APP_DATA.quizQuestions;
+              }
+              return FALLBACK_QUESTIONS;
+            }
+
+            function escapeHtml(str) {
+              return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+            }
+
+            function loadLocalState() {
+              try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                if (parsed && typeof parsed === 'object') {
+                  return {
+                    currentIndex: Number.isInteger(parsed.currentIndex) ? parsed.currentIndex : 0,
+                    questions: (parsed.questions && typeof parsed.questions === 'object') ? parsed.questions : {}
+                  };
+                }
+              } catch (_) {}
+              return { currentIndex: 0, questions: {} };
+            }
+
+            function saveLocalState(nextState) {
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+              } catch (_) {}
+            }
+
+            function loadAnsweredMap() {
+              try {
+                const raw = localStorage.getItem(LOCK_KEY);
+                const parsed = raw ? JSON.parse(raw) : null;
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+              } catch (_) {
+                return {};
+              }
+            }
+
+            function saveAnsweredMap(map) {
+              try {
+                localStorage.setItem(LOCK_KEY, JSON.stringify(map));
+              } catch (_) {}
+            }
+
+            function normalizeDb(raw) {
+              const questionsList = getQuestions();
+              const maxIdx = Math.max(0, questionsList.length - 1);
+              const result = { currentIndex: 0, questions: {} };
+              if (!raw || typeof raw !== 'object') return result;
+
+              if (typeof raw.currentIndex === 'number' && Number.isFinite(raw.currentIndex)) {
+                result.currentIndex = Math.max(0, Math.min(maxIdx, Math.trunc(raw.currentIndex)));
+              }
+
+              if (raw.questions && typeof raw.questions === 'object') {
+                Object.entries(raw.questions).forEach(([qKey, group]) => {
+                  if (group && typeof group === 'object') {
+                    result.questions[qKey] = Object.entries(group)
+                      .map(([id, val]) => ({
+                        id: id,
+                        author: (val && val.author) || 'მოსწავლე',
+                        optionIndex: (val && typeof val.optionIndex === 'number') ? val.optionIndex : -1,
+                        optionText: (val && val.optionText) || '',
+                        isCorrect: Boolean(val && val.isCorrect),
+                        createdAt: (val && typeof val.createdAt === 'number') ? val.createdAt : 0
+                      }))
+                      .filter((item) => item.optionText)
+                      .sort((a, b) => a.createdAt - b.createdAt);
+                  }
+                });
+              }
+              return result;
+            }
+
+            async function fetchFromFirebase() {
+              try {
+                const res = await fetch(DB_URL, { cache: 'no-store' });
+                if (!res.ok) return loadLocalState();
+                const json = await res.json();
+                const normalized = normalizeDb(json);
+                saveLocalState(normalized);
+                return normalized;
+              } catch (_) {
+                return loadLocalState();
+              }
+            }
+
+            function formatTime(ts) {
+              if (!ts) return '';
+              try {
+                return new Date(ts).toLocaleTimeString('ka-GE', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                  second: '2-digit'
+                });
+              } catch (_) {
+                return '';
+              }
+            }
+
+            function renderCommonGame() {
+              const questionsList = getQuestions();
+              if (!questionsList.length) return;
+
+              const idx = Math.max(0, Math.min(questionsList.length - 1, state.currentIndex || 0));
+              state.currentIndex = idx;
+              const qObj = questionsList[idx];
+              const qKey = 'q_' + idx;
+              const answers = Array.isArray(state.questions[qKey]) ? state.questions[qKey] : [];
+              const illusSvg = QUESTION_ILLUSTRATIONS[idx % QUESTION_ILLUSTRATIONS.length];
+
+              // თუ ბაზაში პასუხები გასუფთავებულია, მოიხსნას ლოკალური დაბლოკვაც ყველა კითხვაზე
+              let answeredMap = loadAnsweredMap();
+              if (Object.keys(state.questions).length === 0 && Object.keys(answeredMap).length > 0 && !isSubmitting) {
+                answeredMap = {};
+                saveAnsweredMap(answeredMap);
+              } else if (answers.length === 0 && Object.prototype.hasOwnProperty.call(answeredMap, qKey) && !isSubmitting) {
+                delete answeredMap[qKey];
+                saveAnsweredMap(answeredMap);
+              }
+
+              const counterEl = document.getElementById('commonQuestionCounter');
+              const monitorCounterEl = document.getElementById('commonMonitorCounter');
+              const studentQEl = document.getElementById('commonStudentQuestionText');
+              const studentIllusEl = document.getElementById('commonStudentIllus');
+              const optionsEl = document.getElementById('commonStudentOptions');
+              const msgEl = document.getElementById('commonSubmitMsg');
+              const monitorQEl = document.getElementById('commonMonitorQuestionText');
+              const monitorIllusEl = document.getElementById('commonMonitorIllus');
+              const monitorOptionsEl = document.getElementById('commonMonitorOptions');
+              const monitorExpEl = document.getElementById('commonMonitorExplanation');
+              const firstCorrectEl = document.getElementById('commonFirstCorrectBox');
+              const firstCorrectTextEl = document.getElementById('commonFirstCorrectText');
+              const answersCountEl = document.getElementById('commonAnswersCount');
+              const answersListEl = document.getElementById('commonAnswersList');
+
+              if (counterEl) counterEl.textContent = `კითხვა ${idx + 1} / ${questionsList.length}`;
+              if (monitorCounterEl) monitorCounterEl.textContent = `კითხვა ${idx + 1} / ${questionsList.length}`;
+              if (studentQEl) studentQEl.textContent = qObj.q;
+              if (studentIllusEl) studentIllusEl.innerHTML = illusSvg;
+              if (monitorQEl) monitorQEl.textContent = qObj.q;
+              if (monitorIllusEl) monitorIllusEl.innerHTML = illusSvg;
+              if (monitorOptionsEl) {
+                monitorOptionsEl.innerHTML = '';
+                const isAnswerVisible = !monitorExpEl || !monitorExpEl.hidden;
+                qObj.options.forEach((optText, optIdx) => {
+                  const row = document.createElement('div');
+                  row.className = 'common-opt-btn' + (isAnswerVisible && optIdx === qObj.correct ? ' correct' : '');
+                  row.style.cursor = 'default';
+
+                  const letter = document.createElement('span');
+                  letter.className = 'common-opt-letter';
+                  letter.textContent = OPTION_LETTERS[optIdx] || String(optIdx + 1);
+
+                  const label = document.createElement('span');
+                  label.textContent = optText;
+
+                  row.appendChild(letter);
+                  row.appendChild(label);
+                  monitorOptionsEl.appendChild(row);
+                });
+              }
+              if (monitorExpEl) {
+                const correctText = qObj.options[qObj.correct] || '';
+                monitorExpEl.innerHTML = `<strong>სწორი პასუხი:</strong> ${escapeHtml(correctText)}<br>${escapeHtml(qObj.explanation || '')}`;
+              }
+
+              const myChoice = Object.prototype.hasOwnProperty.call(answeredMap, qKey) ? answeredMap[qKey] : null;
+              const alreadyAnswered = myChoice !== null;
+
+              if (optionsEl) {
+                optionsEl.innerHTML = '';
+                qObj.options.forEach((optText, optIdx) => {
+                  const btn = document.createElement('button');
+                  btn.type = 'button';
+                  btn.className = 'common-opt-btn';
+
+                  const letter = document.createElement('span');
+                  letter.className = 'common-opt-letter';
+                  letter.textContent = OPTION_LETTERS[optIdx] || String(optIdx + 1);
+
+                  const label = document.createElement('span');
+                  label.textContent = optText;
+
+                  btn.appendChild(letter);
+                  btn.appendChild(label);
+
+                  if (alreadyAnswered) {
+                    btn.disabled = true;
+                    if (optIdx === myChoice) {
+                      btn.classList.add(optIdx === qObj.correct ? 'correct' : 'wrong');
+                    }
+                  } else {
+                    btn.addEventListener('click', () => submitCommonAnswer(optIdx));
+                  }
+
+                  optionsEl.appendChild(btn);
+                });
+              }
+
+              if (msgEl) {
+                if (alreadyAnswered) {
+                  msgEl.textContent = 'შენი პასუხი უკვე გაგზავნილია ამ კითხვაზე!';
+                } else if (msgEl.textContent === 'შენი პასუხი უკვე გაგზავნილია ამ კითხვაზე!') {
+                  msgEl.textContent = '';
+                }
+              }
+
+              // პირველი სწორი პასუხი createdAt-ის მიხედვით
+              const correctSorted = answers
+                .filter((a) => a.isCorrect)
+                .sort((a, b) => a.createdAt - b.createdAt);
+
+              if (firstCorrectEl && firstCorrectTextEl) {
+                if (correctSorted.length > 0) {
+                  const winner = correctSorted[0];
+                  firstCorrectTextEl.textContent = `პირველი სწორი პასუხი: ${winner.author} (${formatTime(winner.createdAt)})`;
+                  firstCorrectEl.style.background = '#E8F3EC';
+                  firstCorrectEl.style.borderColor = '#1E5631';
+                  firstCorrectEl.style.color = '#1E5631';
+                } else {
+                  firstCorrectTextEl.textContent = 'პირველი სწორი პასუხი: ჯერ არავის გაუგზავნია';
+                  firstCorrectEl.style.background = '#FDF5E6';
+                  firstCorrectEl.style.borderColor = '#E5A93C';
+                  firstCorrectEl.style.color = '#5E3F08';
+                }
+              }
+
+              if (answersCountEl) answersCountEl.textContent = String(answers.length);
+
+              if (answersListEl) {
+                if (answers.length === 0) {
+                  answersListEl.innerHTML = '<li class="team-card-item" style="color:#52675B;">ამ კითხვაზე პასუხები ჯერ არ შემოსულა.</li>';
+                } else {
+                  answersListEl.innerHTML = answers.map((item) => {
+                    const badgeColor = item.isCorrect ? '#1E5631' : '#C83E3B';
+                    const badgeBg = item.isCorrect ? '#E8F3EC' : '#FCECEC';
+                    const badgeLabel = item.isCorrect ? 'სწორია' : 'არასწორია';
+                    const initial = (item.author || 'მ').trim().charAt(0).toUpperCase();
+                    return `<li class="team-card-item" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;">
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="common-answer-avatar">${escapeHtml(initial)}</span>
+                        <div>
+                          <strong>${escapeHtml(item.author)}:</strong> ${escapeHtml(item.optionText)}
+                        </div>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span style="background:${badgeBg};color:${badgeColor};padding:4px 12px;border-radius:999px;font-weight:800;font-size:0.86rem;">${badgeLabel}</span>
+                        <small style="color:#52675B;">${escapeHtml(formatTime(item.createdAt))}</small>
+                      </div>
+                    </li>`;
+                  }).join('');
+                }
+              }
+            }
+
+            async function refreshCommonCards() {
+              if (isSubmitting) return;
+              const nextState = await fetchFromFirebase();
+              if (isSubmitting) return;
+              state = nextState;
+              renderCommonGame();
+            }
+
+            async function submitCommonAnswer(optIdx) {
+              const questionsList = getQuestions();
+              const idx = state.currentIndex || 0;
+              const qObj = questionsList[idx];
+              if (!qObj) return;
+
+              const qKey = 'q_' + idx;
+              const answeredMap = loadAnsweredMap();
+              if (Object.prototype.hasOwnProperty.call(answeredMap, qKey)) return;
+
+              const nameEl = document.getElementById('commonStudentNameInput');
+              const msgEl = document.getElementById('commonSubmitMsg');
+              const rawName = nameEl ? nameEl.value.trim() : '';
+              if (!rawName) {
+                if (msgEl) msgEl.textContent = 'გთხოვთ, ჯერ ჩაწეროთ თქვენი სახელი!';
+                if (nameEl) nameEl.focus();
+                return;
+              }
+
+              try {
+                localStorage.setItem(NAME_KEY, rawName);
+              } catch (_) {}
+
+              const isCorrect = optIdx === qObj.correct;
+              const payload = {
+                author: rawName,
+                optionIndex: optIdx,
+                optionText: qObj.options[optIdx] || '',
+                isCorrect: isCorrect,
+                createdAt: Date.now()
+              };
+
+              if (typeof SoundFX !== 'undefined') {
+                if (isCorrect) SoundFX.playSuccess();
+                else SoundFX.playGentleError();
+              }
+
+              isSubmitting = true;
+              try {
+                answeredMap[qKey] = optIdx;
+                saveAnsweredMap(answeredMap);
+
+                if (!Array.isArray(state.questions[qKey])) state.questions[qKey] = [];
+                state.questions[qKey].push({ ...payload, id: String(payload.createdAt) });
+                saveLocalState(state);
+                renderCommonGame();
+
+                if (msgEl) msgEl.textContent = 'პასუხი გაიგზავნა!';
+
+                await fetch(`${BASE_URL}/questions/${qKey}.json`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(payload)
+                });
+
+                isSubmitting = false;
+                await refreshCommonCards();
+              } catch (_) {
+                if (msgEl) msgEl.textContent = 'პასუხი შეინახა ლოკალურად.';
+              } finally {
+                isSubmitting = false;
+              }
+            }
+
+            window.toggleMonitorAnswerReveal = function () {
+              const expEl = document.getElementById('commonMonitorExplanation');
+              const btnEl = document.getElementById('toggleMonitorAnswerBtn');
+              if (!expEl || !btnEl) return;
+              expEl.hidden = !expEl.hidden;
+              btnEl.textContent = expEl.hidden ? 'სწორი პასუხის ჩვენება' : 'სწორი პასუხის დამალვა';
+              renderCommonGame();
+            };
+
+            window.setCommonView = function (mode, btnEl) {
+              const studentPanel = document.getElementById('commonStudentPanel');
+              const monitorPanel = document.getElementById('commonMonitorPanel');
+              if (!studentPanel || !monitorPanel) return;
+
+              if (mode === 'student') {
+                studentPanel.hidden = false;
+                monitorPanel.hidden = true;
+              } else if (mode === 'monitor') {
+                studentPanel.hidden = true;
+                monitorPanel.hidden = false;
+              } else {
+                studentPanel.hidden = false;
+                monitorPanel.hidden = false;
+              }
+
+              document.querySelectorAll('.common-view-switcher .region-btn').forEach((b) => {
+                b.classList.toggle('active', b === btnEl || b.dataset.view === mode);
+              });
+              refreshCommonCards();
+            };
+
+            window.changeCommonQuestion = async function (delta) {
+              const questionsList = getQuestions();
+              if (!questionsList.length) return;
+              const nextIdx = (state.currentIndex + delta + questionsList.length) % questionsList.length;
+
+              isSubmitting = true;
+              try {
+                state.currentIndex = nextIdx;
+                saveLocalState(state);
+                renderCommonGame();
+                const msgEl = document.getElementById('commonSubmitMsg');
+                if (msgEl) msgEl.textContent = '';
+
+                await fetch(`${BASE_URL}/currentIndex.json`, {
+                  method: 'PUT',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify(nextIdx)
+                });
+                isSubmitting = false;
+                await refreshCommonCards();
+              } catch (_) {
+              } finally {
+                isSubmitting = false;
+              }
+            };
+
+            window.clearAllCommonAnswers = async function () {
+              isSubmitting = true;
+              try {
+                state.questions = {};
+                saveLocalState(state);
+                saveAnsweredMap({});
+
+                renderCommonGame();
+                const msgEl = document.getElementById('commonSubmitMsg');
+                if (msgEl) msgEl.textContent = 'ყველა კითხვის პასუხი ერთად გასუფთავდა.';
+
+                await fetch(`${BASE_URL}/questions.json`, { method: 'DELETE' });
+                isSubmitting = false;
+                await refreshCommonCards();
+              } catch (_) {
+              } finally {
+                isSubmitting = false;
+              }
+            };
+            window.clearCurrentCommonQuestionAnswers = window.clearAllCommonAnswers;
+
+            function initCommonIdeaGame() {
+              const nameEl = document.getElementById('commonStudentNameInput');
+              if (nameEl) {
+                try {
+                  const savedName = localStorage.getItem(NAME_KEY);
+                  if (savedName) nameEl.value = savedName;
+                } catch (_) {}
+                nameEl.addEventListener('input', function () {
+                  try {
+                    localStorage.setItem(NAME_KEY, nameEl.value.trim());
+                  } catch (_) {}
+                });
+              }
+
+              state = loadLocalState();
+              renderCommonGame();
+              refreshCommonCards();
+              if (!pollTimer) {
+                pollTimer = setInterval(refreshCommonCards, 1500);
+              }
+            }
+
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', initCommonIdeaGame);
+            } else {
+              initCommonIdeaGame();
+            }
+          })();
+        </script>
       </div>
 
       <!-- თამაში 4: ნაძვისხე vs ჩიჩილაკი (გუნდური ლაივ დაფა) -->
@@ -441,10 +1213,10 @@
             <h3>გუნდური გამოწვევა: ნაძვისხე vs ჩიჩილაკი</h3>
             <p class="game-desc">მოსწავლეები წერენ დამახსოვრებულ ტრადიციებს და ბარათებით რთავენ დიდ ნაძვისხეს ან ჩიჩილაკს.</p>
           </div>
-          <div class="team-view-switcher" role="group" aria-label="ხედის არჩევა">
+          <div class="team-view-switcher" role="group" aria-label="ხედის არჩევა" hidden>
             <button type="button" class="region-btn active" data-view="both" onclick="setTeamView('both', this)">ორივე</button>
             <button type="button" class="region-btn" data-view="student" onclick="setTeamView('student', this)">მოსწავლე</button>
-            <button type="button" class="region-btn" data-view="monitor" onclick="setTeamView('monitor', this)">მონიტორი</button>
+            <button type="button" class="region-btn" data-view="monitor" onclick="setTeamView('monitor', this)">სამართავი გვერდი</button>
           </div>
         </div>
 
@@ -472,10 +1244,10 @@
             </div>
           </div>
 
-          <div id="teamMonitorPanel" class="team-monitor-panel">
+          <div id="teamMonitorPanel" class="team-monitor-panel" hidden>
             <div class="team-monitor-top" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
               <div>
-                <h4 style="margin:0;">საერთო დაფა — <span id="activeRoundLabel">მიმდინარე გუნდები</span></h4>
+                <h4 style="margin:0;">მასწავლებლის სამართავი გვერდი — <span id="activeRoundLabel">მიმდინარე გუნდები</span></h4>
                 <small style="color:#4A5A50;">ახალი გუნდის შემოსვლისას შეგიძლია წინა მორთული ერთი ღილაკით წაშალო.</small>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -779,29 +1551,6 @@
       </div>
     </section>
   </main>
-
-  <!-- ეკო და ბითი — ეკრანის კუთხეში -->
-  <aside class="mascot-corner" id="mascotBox" aria-live="polite">
-    <button type="button" class="mascot-toggle" id="mascotToggleBtn" onclick="toggleMascotMinimize()" aria-label="ეკოსა და ბითის ჩაკეცვა ან გაშლა" title="ჩაკეცვა / გაშლა">–</button>
-    <div class="mascot-characters">
-      <div class="mascot-svg-wrap eko-anim" title="ეკო">
-        <img src="დედამიწა.png" alt="ეკო" class="mascot-img" />
-        <span class="mascot-name">ეკო</span>
-      </div>
-
-      <div class="mascot-svg-wrap biti-anim" title="ბითი">
-        <img src="ტექნოლოგია.png" alt="ბითი" class="mascot-img" />
-        <span class="mascot-name">ბითი</span>
-      </div>
-    </div>
-
-    <div class="mascot-bubble">
-      <div class="mascot-speaker" id="mascotSpeaker">ეკო და ბითი</div>
-      <p class="mascot-text" id="mascotSpeech">
-        გამარჯობა! მზად ხარ აღმოაჩინო, როგორ ხვდებიან ახალ წელს საქართველოსა და მსოფლიოს სხვადასხვა კუთხეში?
-      </p>
-    </div>
-  </aside>
 
   <script src="audio.js"></script>
   <script src="data.js"></script>
