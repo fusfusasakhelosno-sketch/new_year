@@ -24,14 +24,12 @@
       <div class="role-options-grid">
         <button type="button" class="role-choice-card role-student" onclick="selectAppRole('student')">
           <img src="დედამიწა.png" alt="მოსწავლე — ეკო" class="role-choice-img" />
-          <span class="role-choice-title">მოსწავლე ვარ</span>
-          <span class="role-choice-desc">ვათვალიერებ რუკას, ვუყურებ ვიდეოებს და ვგზავნი ჩემს პასუხებს.</span>
+          <span class="role-choice-title">მოსწავლე</span>
         </button>
 
         <button type="button" class="role-choice-card role-teacher" onclick="selectAppRole('monitor')">
           <img src="ტექნოლოგია.png" alt="მასწავლებელი — ბითი" class="role-choice-img" />
-          <span class="role-choice-title">მასწავლებელი ვარ</span>
-          <span class="role-choice-desc">ვმართავ კითხვებს, ვხედავ მოსწავლეების ლაივ-პასუხებს და ვასუფთავებ დაფას.</span>
+          <span class="role-choice-title">მასწავლებელი</span>
         </button>
       </div>
     </div>
@@ -72,14 +70,31 @@
       <div class="hero-banner">
         <div class="hero-illustration">
           <div class="hero-video-wrap">
-            <video id="homeHeroVideo" class="hero-video" muted playsinline controls preload="metadata">
-              <source src="1.mp4" type="video/mp4" />
-            </video>
+            <iframe
+              id="homeHeroVideo"
+              class="hero-video"
+              src="https://www.youtube.com/embed/Y9kCdh2pRWo?rel=0&playsinline=1&autoplay=0&enablejsapi=1"
+              title="ფუსფუსა სახელოსნო — საწყისი ვიდეო"
+              allow="autoplay; encrypted-media; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
           </div>
         </div>
       </div>
 
-      <div class="home-cta-wrap" style="gap:12px;flex-wrap:wrap;">
+      <div id="studentHomeWelcome" class="student-home-welcome" hidden>
+        <div class="student-welcome-chars" aria-hidden="true">
+          <img src="დედამიწა.png" alt="ეკო" class="student-welcome-img" />
+          <img src="ტექნოლოგია.png" alt="ბითი" class="student-welcome-img" />
+        </div>
+        <div class="student-welcome-text">
+          <h2>გამარჯობა! მზად ხარ საახალწლო მოგზაურობისთვის?</h2>
+          <p>დააჭირე ქვემოთ მოცემულ ღილაკს და აღმოაჩინე საქართველოსა და მსოფლიოს საახალწლო ტრადიციები.</p>
+        </div>
+      </div>
+
+      <div class="home-cta-wrap" style="gap:12px;flex-wrap:wrap;align-items:center;">
         <button id="playHeroVideoBtn" type="button" class="action-btn btn-gold home-cta-btn">
           ვიდეოს გაშვება
         </button>
@@ -90,29 +105,58 @@
 
       <script>
         (function () {
-          const video = document.getElementById('homeHeroVideo');
+          const iframeEl = document.getElementById('homeHeroVideo');
           const playBtn = document.getElementById('playHeroVideoBtn');
           const nextBtn = document.getElementById('traditionsCtaBtn');
-          if (!video || !playBtn || !nextBtn) return;
+          if (!iframeEl || !playBtn || !nextBtn) return;
+
+          let ytPlayer = null;
+          let playerReady = false;
+
+          function initHeroYtPlayer() {
+            if (ytPlayer || !window.YT || !window.YT.Player) return;
+            ytPlayer = new window.YT.Player('homeHeroVideo', {
+              events: {
+                onReady: function () {
+                  playerReady = true;
+                },
+                onStateChange: function (event) {
+                  if (event.data === window.YT.PlayerState.PLAYING) {
+                    playBtn.hidden = true;
+                  } else if (event.data === window.YT.PlayerState.PAUSED) {
+                    playBtn.hidden = false;
+                  } else if (event.data === window.YT.PlayerState.ENDED) {
+                    playBtn.hidden = true;
+                    nextBtn.hidden = false;
+                  }
+                }
+              }
+            });
+          }
+
+          if (window.YT && window.YT.Player) {
+            initHeroYtPlayer();
+          } else {
+            const prevReady = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = function () {
+              if (typeof prevReady === 'function') prevReady();
+              initHeroYtPlayer();
+            };
+            if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+              const tag = document.createElement('script');
+              tag.src = 'https://www.youtube.com/iframe_api';
+              document.head.appendChild(tag);
+            }
+          }
 
           playBtn.addEventListener('click', function () {
-            video.play();
-            playBtn.hidden = true;
-          });
-
-          video.addEventListener('play', function () {
-            playBtn.hidden = true;
-          });
-
-          video.addEventListener('pause', function () {
-            if (!video.ended) {
-              playBtn.hidden = false;
+            if (ytPlayer && playerReady && typeof ytPlayer.playVideo === 'function') {
+              ytPlayer.playVideo();
+            } else {
+              iframeEl.src = 'https://www.youtube.com/embed/Y9kCdh2pRWo?rel=0&playsinline=1&enablejsapi=1&autoplay=1';
+              nextBtn.hidden = false;
             }
-          });
-
-          video.addEventListener('ended', function () {
             playBtn.hidden = true;
-            nextBtn.hidden = false;
           });
         })();
       </script>
@@ -122,11 +166,34 @@
     <section id="screen-georgia" class="screen" aria-labelledby="geoHeading">
       <div class="section-intro">
         <h2 id="geoHeading">საქართველოს საახალწლო რუკა</h2>
-        <p>დააჭირე რუკაზე მონიშნულ კუთხეს ან ღილაკს, წაიკითხე ტრადიცია და უყურე საახალწლო ვიდეოს!</p>
+        <p>უყურე ვიდეოს, შემდეგ კი დააჭირე რუკაზე მონიშნულ კუთხეს ან ღილაკს და გაიცანი ქართული ტრადიციები!</p>
       </div>
 
       <div class="geo-layout">
-        <!-- დიდი ზომის ინტერაქტიული რუკა -->
+        <!-- პირველი ბლოკი: საქართველოს საახალწლო ვიდეო (YouTube) -->
+        <div class="panel geo-video-panel">
+          <div class="geo-video-header">
+            <div>
+              <h2>საქართველოს საახალწლო ვიდეო</h2>
+              <p class="panel-hint" style="margin-bottom:0;">ჩართე ვიდეო და გაეცანი საქართველოს საახალწლო ტრადიციებს.</p>
+            </div>
+          </div>
+
+          <div class="geo-video-wrap">
+            <iframe
+              id="geoTraditionsVideo"
+              class="geo-video"
+              src="https://www.youtube.com/embed/nEMmEfZvloo?rel=0&playsinline=1&autoplay=0"
+              title="საქართველოს საახალწლო ვიდეო"
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+        <!-- მეორე ბლოკი: დიდი ზომის ინტერაქტიული რუკა -->
         <div class="panel map-panel">
           <div class="georgia-map-wrap">
             <div class="georgia-map-canvas">
@@ -157,42 +224,6 @@
           </div>
 
           <div class="region-buttons" id="regionButtons" role="tablist" aria-label="საქართველოს რეგიონები"></div>
-
-          <div class="mekvle-actions" style="margin-top:14px;">
-            <button type="button" class="action-btn btn-gold" onclick="showMekvle()">მოვუსმინოთ მეკვლის დალოცვას</button>
-          </div>
-          <div class="mekvle-quote" id="mekvleQuote" hidden>
-            „შემოვდგი ფეხი, გწყალობდეთ ღმერთი, ფეხი ჩემი — კვალი ანგელოზისა!“
-          </div>
-        </div>
-
-        <!-- სრულ სიგანეზე გაშლილი: საქართველოს საახალწლო ვიდეო -->
-        <div class="panel geo-video-panel">
-          <div class="geo-video-header">
-            <div>
-              <h2>საქართველოს საახალწლო ვიდეო</h2>
-              <p class="panel-hint" style="margin-bottom:0;">დააჭირე ქვემოთ მოცემულ ბანერს ან ღილაკს და უყურე საქართველოს საახალწლო ტრადიციების ვიდეოს Facebook-ზე.</p>
-            </div>
-            <a href="https://www.facebook.com/share/v/1Kb9gqYbjs/" target="_blank" rel="noopener noreferrer" class="action-btn btn-green">
-              ვიდეოს ნახვა Facebook-ზე
-            </a>
-          </div>
-
-          <a href="https://www.facebook.com/share/v/1Kb9gqYbjs/" target="_blank" rel="noopener noreferrer" class="geo-fb-video-box geo-fb-card-link" aria-label="საქართველოს საახალწლო ვიდეოს ნახვა Facebook-ზე">
-            <div class="geo-fb-showcase">
-              <div class="geo-fb-play-badge" aria-hidden="true">
-                <svg viewBox="0 0 80 80" width="84" height="84">
-                  <circle cx="40" cy="40" r="36" fill="#C83E3B" stroke="#FDF8F2" stroke-width="4" />
-                  <polygon points="32,24 58,40 32,56" fill="#FDF8F2" />
-                </svg>
-              </div>
-              <div class="geo-fb-showcase-text">
-                <span class="geo-fb-tag">Facebook ვიდეო • საქართველო</span>
-                <h3>უყურე საახალწლო ტრადიციების ვიდეოს</h3>
-                <p>დააწკაპუნე აქ ვიდეოს გასახსნელად</p>
-              </div>
-            </div>
-          </a>
         </div>
 
         <!-- ყველა კუთხის ტრადიციის მოკლე მიმოხილვა -->
@@ -377,7 +408,30 @@
     <section id="screen-games" class="screen" aria-labelledby="gamesHeading">
       <div class="section-intro">
         <h2 id="gamesHeading">სახალისო გამოწვევები და თამაშები</h2>
-        <p>გამოსცადე სისწრაფე, მეხსიერება და აღმოაჩინე, რა აერთიანებს მსოფლიოს ხალხების საახალწლო სურვილებს!</p>
+        <p>უყურე ვიდეოს, შემდეგ კი გამოსცადე სისწრაფე, მეხსიერება და აღმოაჩინე, რა აერთიანებს მსოფლიოს ხალხების საახალწლო სურვილებს!</p>
+      </div>
+
+      <!-- თამაშების დაწყების წინა ვიდეო -->
+      <div class="panel geo-video-panel" style="margin-bottom:24px;">
+        <div class="geo-video-header">
+          <div>
+            <h2>თამაშებზე გადასვლა — შესავალი ვიდეო</h2>
+            <p class="panel-hint" style="margin-bottom:0;">ჩართე ვიდეო თამაშების დაწყებამდე.</p>
+          </div>
+        </div>
+
+        <div class="geo-video-wrap">
+          <iframe
+            id="gamesIntroVideo"
+            class="geo-video"
+            src="https://www.youtube.com/embed/cHoOfgOxSp0?rel=0&playsinline=1&autoplay=0"
+            title="თამაშებზე გადასვლის ვიდეო"
+            loading="lazy"
+            allow="encrypted-media; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen>
+          </iframe>
+        </div>
       </div>
 
       <div class="games-tabs" role="tablist">

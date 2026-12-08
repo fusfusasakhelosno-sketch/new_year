@@ -242,8 +242,8 @@ const APP_DATA = {
       id: 'spain',
       name: 'ესპანეთი',
       tradition: '12 ყურძნის მარცვალი',
-      youtubeId: '-jNjjwHZ5iI',
-      youtubeUrl: 'https://www.youtube.com/watch?v=-jNjjwHZ5iI',
+      youtubeId: 'buJkwTmfcI8',
+      youtubeUrl: 'https://youtu.be/buJkwTmfcI8',
       desc: 'შუაღამის საათის ყოველ დარეკვაზე თითო ყურძნის მარცვალს ჭამენ, რომ 12-ვე თვე ბედნიერი და წარმატებული იყოს.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">
@@ -259,8 +259,8 @@ const APP_DATA = {
       id: 'japan',
       name: 'იაპონია',
       tradition: '108 ზარის რეკვა',
-      youtubeId: 'c5Cp-kwiZdQ',
-      youtubeUrl: 'https://www.youtube.com/watch?v=c5Cp-kwiZdQ',
+      youtubeId: 'eeVPylPKl1I',
+      youtubeUrl: 'https://youtu.be/eeVPylPKl1I',
       desc: 'ტაძრებში ზარს 108-ჯერ რეკავენ, რომ ადამიანებმა ძველ წელს დაუტოვონ სიბრაზე, სიზარმაცე და ცუდი ფიქრები.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">
@@ -274,8 +274,8 @@ const APP_DATA = {
       id: 'denmark',
       name: 'დანია',
       tradition: 'თეფშების დამტვრევა',
-      youtubeId: 'b8ENbvWAyRw',
-      youtubeUrl: 'https://www.youtube.com/shorts/b8ENbvWAyRw',
+      youtubeId: 'P_BzewsmYTg',
+      youtubeUrl: 'https://youtu.be/P_BzewsmYTg',
       desc: 'მეგობრების კართან ძველ თეფშებს ამტვრევენ — რაც მეტი ნამსხვრევია დილით, მით მეტი ერთგული მეგობარი გყავს.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">
@@ -289,8 +289,8 @@ const APP_DATA = {
       id: 'scotland',
       name: 'შოტლანდია',
       tradition: 'ჰოგმანაი და „პირველი ფეხი“',
-      youtubeId: 'SY--d5KTKvk',
-      youtubeUrl: 'https://www.youtube.com/watch?v=SY--d5KTKvk',
+      youtubeId: 'Q2d4Zv4Kpl4',
+      youtubeUrl: 'https://youtu.be/Q2d4Zv4Kpl4',
       desc: 'ჰგავს ქართულ მეკვლეობას! პირველ სტუმარს სახლში იღბალი, ქვანახშირი (სითბოსთვის) და ტკბილი კექსი შეაქვს.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">
@@ -305,8 +305,8 @@ const APP_DATA = {
       id: 'brazil',
       name: 'ბრაზილია',
       tradition: 'თეთრი სამოსი და 7 ტალღა',
-      youtubeId: 'J_m-r49U55A',
-      youtubeUrl: 'https://www.youtube.com/shorts/J_m-r49U55A',
+      youtubeId: 'jMb6mNY4IZE',
+      youtubeUrl: 'https://youtu.be/jMb6mNY4IZE',
       desc: 'ზაფხულის ახალ წელს სანაპიროზე თეთრ ტანსაცმელში ხვდებიან და ოკეანის 7 ტალღას ახტებიან სურვილების ჩასაფიქრებლად.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">
@@ -320,8 +320,8 @@ const APP_DATA = {
       id: 'china',
       name: 'ჩინეთი',
       tradition: 'წითელი ფარნები და დრაკონის ცეკვა',
-      youtubeId: 'YRTkqjUTisY',
-      youtubeUrl: 'https://www.youtube.com/shorts/YRTkqjUTisY',
+      youtubeId: '0Wat9sfUq6U',
+      youtubeUrl: 'https://youtu.be/0Wat9sfUq6U',
       desc: 'წითელი ფერი იღბლისა და დაცვის სიმბოლოა, ბავშვებს კი კეთილ სურვილებს წითელ კონვერტებში (ჰონგბაო) ჩუქნიან.',
       iconSvg: `
         <svg viewBox="0 0 80 60" width="76" height="56">

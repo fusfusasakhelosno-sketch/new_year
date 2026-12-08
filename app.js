@@ -15,9 +15,22 @@
   function updateRoleUI(role) {
     const gate = document.getElementById('roleSelectorGate');
     const switchBtn = document.getElementById('roleSwitchBtn');
+    const studentWelcome = document.getElementById('studentHomeWelcome');
+    const traditionsCtaBtn = document.getElementById('traditionsCtaBtn');
+
+    document.body.classList.toggle('role-student', role === 'student');
+    document.body.classList.toggle('role-teacher', role === 'monitor');
 
     if (gate) {
       gate.hidden = role === 'student' || role === 'monitor';
+    }
+
+    if (studentWelcome) {
+      studentWelcome.hidden = role !== 'student';
+    }
+
+    if (traditionsCtaBtn && role === 'student') {
+      traditionsCtaBtn.hidden = false;
     }
 
     if (switchBtn) {
@@ -45,6 +58,8 @@
       if (typeof window.setCommonView === 'function') window.setCommonView('monitor');
       if (typeof window.setTeamView === 'function') window.setTeamView('monitor');
     }
+
+    initWorldGrid();
   }
 
   window.selectAppRole = function selectAppRole(role) {
@@ -291,20 +306,7 @@
     if (titleEl) titleEl.textContent = reg.title;
     if (descEl) descEl.textContent = reg.desc;
     if (illusEl) illusEl.innerHTML = reg.svg;
-
-    const quote = document.getElementById('mekvleQuote');
-    if (quote) quote.hidden = true;
   }
-
-  window.showMekvle = function showMekvle() {
-    SoundFX.playChime();
-    const quote = document.getElementById('mekvleQuote');
-    quote.hidden = false;
-    sayMascot(
-      'ეკო',
-      'რა კეთილი დალოცვაა! მეკვლეს სახლში სიხარული, სითბო და ბარაქა შეაქვს.'
-    );
-  };
 
   /* --- 4. ეკრანი 3: მსოფლიოს საახალწლო ტრადიციები --- */
   function initWorldGrid() {
@@ -316,21 +318,30 @@
       const card = document.createElement('article');
       card.className = 'country-card';
 
+      const isStudentMode = activeRole === 'student';
+      const mediaHtml = isStudentMode
+        ? ''
+        : (country.localVideo
+            ? `<video class="country-local-video is-ready" controls playsinline preload="metadata" style="object-fit:contain;background:#183D24;">
+                 <source src="${country.localVideo}" type="video/mp4" />
+               </video>`
+            : `<iframe
+                 class="country-youtube-frame"
+                 src="https://www.youtube.com/embed/${country.youtubeId}?rel=0&playsinline=1&autoplay=0"
+                 title="${country.name} — ${country.tradition}"
+                 loading="lazy"
+                 allow="encrypted-media; picture-in-picture; web-share"
+                 referrerpolicy="strict-origin-when-cross-origin"
+                 allowfullscreen>
+               </iframe>`);
+
       card.innerHTML = `
         <div class="video-slot">
           <div class="video-placeholder">
             ${country.iconSvg}
             <span class="video-placeholder-note">${country.name} — ვიდეო იტვირთება...</span>
           </div>
-          <iframe
-            class="country-youtube-frame"
-            src="https://www.youtube.com/embed/${country.youtubeId}?rel=0&playsinline=1"
-            title="${country.name} — ${country.tradition}"
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allowfullscreen>
-          </iframe>
+          ${mediaHtml}
         </div>
         <div class="country-body">
           <div class="country-head">
@@ -338,15 +349,12 @@
           </div>
           <div class="country-tradition">${country.tradition}</div>
           <p>${country.desc}</p>
-          <a class="country-yt-link" href="${country.youtubeUrl}" target="_blank" rel="noopener noreferrer">
-            გახსნა YouTube-ზე
-          </a>
         </div>
       `;
 
-      const ytLink = card.querySelector('.country-yt-link');
-      if (ytLink) {
-        ytLink.addEventListener('click', (e) => {
+      const localVideoEl = card.querySelector('video');
+      if (localVideoEl) {
+        localVideoEl.addEventListener('click', (e) => {
           e.stopPropagation();
         });
       }
