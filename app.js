@@ -3,13 +3,39 @@
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const ROLE_STORAGE_KEY = 'fusfusaSessionRole';
+  const ACTIVE_GAME_DB_URL = 'https://fusfusa-newyear-default-rtdb.europe-west1.firebasedatabase.app/games/activeGame.json';
+  const ACTIVE_GAME_STORAGE_KEY = 'fusfusaActiveGameV1';
+  const GAME_ORDER = [2, 3, 4, 5];
+  const GAME_TITLES = {
+    2: '1. შეადარე და დააწყვილე',
+    3: '2. იპოვე საერთო აზრი!',
+    4: '3. ნაძვისხე vs ჩიჩილაკი',
+    5: '4. მორთე ნაძვისხე და ჩიჩილაკი'
+  };
+
   let activeRole = null;
   let activeRegionId = APP_DATA.regions[0].id;
+  let currentActiveGame = 2;
+  let activeGameUpdatedAt = 0;
+  let isSyncingActiveGame = false;
+  let activeGamePollTimer = null;
 
   let selectedLeftBtn = null;
   let draggedMatchId = null;
   let matchedPairsCount = 0;
   let quizAnsweredCorrect = new Set();
+
+  function syncGameRolePanels(role) {
+    if (role === 'student') {
+      if (typeof window.setCommonView === 'function') window.setCommonView('student');
+      if (typeof window.setTeamView === 'function') window.setTeamView('student');
+      if (typeof window.setDecorView === 'function') window.setDecorView('student');
+    } else if (role === 'monitor') {
+      if (typeof window.setCommonView === 'function') window.setCommonView('monitor');
+      if (typeof window.setTeamView === 'function') window.setTeamView('monitor');
+      if (typeof window.setDecorView === 'function') window.setDecorView('monitor');
+    }
+  }
 
   /* --- 0. როლის არჩევა (მოსწავლე / მასწავლებელი) --- */
   function updateRoleUI(role) {
@@ -17,6 +43,8 @@
     const switchBtn = document.getElementById('roleSwitchBtn');
     const studentWelcome = document.getElementById('studentHomeWelcome');
     const traditionsCtaBtn = document.getElementById('traditionsCtaBtn');
+    const teacherBar = document.getElementById('teacherGameControlBar');
+    const studentBanner = document.getElementById('studentActiveGameBanner');
 
     document.body.classList.toggle('role-student', role === 'student');
     document.body.classList.toggle('role-teacher', role === 'monitor');
@@ -33,6 +61,14 @@
       traditionsCtaBtn.hidden = false;
     }
 
+    if (teacherBar) {
+      teacherBar.hidden = role !== 'monitor';
+    }
+
+    if (studentBanner) {
+      studentBanner.hidden = role !== 'student';
+    }
+
     if (switchBtn) {
       if (role === 'student') {
         switchBtn.textContent = 'როლი: მოსწავლე';
@@ -46,19 +82,8 @@
       }
     }
 
-    const commonSwitcher = document.querySelector('.common-view-switcher');
-    const teamSwitcher = document.querySelector('.team-view-switcher');
-    if (commonSwitcher) commonSwitcher.hidden = true;
-    if (teamSwitcher) teamSwitcher.hidden = true;
-
-    if (role === 'student') {
-      if (typeof window.setCommonView === 'function') window.setCommonView('student');
-      if (typeof window.setTeamView === 'function') window.setTeamView('student');
-    } else if (role === 'monitor') {
-      if (typeof window.setCommonView === 'function') window.setCommonView('monitor');
-      if (typeof window.setTeamView === 'function') window.setTeamView('monitor');
-    }
-
+    syncGameRolePanels(role);
+    syncActiveGameFromFirebase();
     initWorldGrid();
   }
 
@@ -110,6 +135,7 @@
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.screen === screenId);
     });
+    document.body.classList.toggle('is-earth-sim-active', screenId === 'earth-sim');
 
     if (screenId === 'home') {
       sayMascot(
@@ -126,7 +152,16 @@
         'ბითი',
         'დაათვალიერე 6 ქვეყნის საახალწლო ტრადიცია — ნახე, რამდენი საერთო გვაქვს მსოფლიოსთან!'
       );
+    } else if (screenId === 'earth-sim') {
+      if (typeof window.refreshEarthSimulator === 'function') {
+        window.refreshEarthSimulator();
+      }
+      sayMascot(
+        'ეკო და ბითი',
+        'დაატრიალე დედამიწა ან გადააადგილე დროის სკალა და ნახე, სად დგება ახალი წელი პირველად!'
+      );
     } else if (screenId === 'games') {
+      syncActiveGameFromFirebase();
       sayMascot(
         'ეკო და ბითი',
         'დროა ვითამაშოთ! აირჩიე სამიდან ერთ-ერთი გამოწვევა და შეამოწმე შენი ცოდნა.'
@@ -372,16 +407,148 @@
     });
   }
 
-  /* --- 6. ეკრანი 4: მინი-თამაშები --- */
-  window.switchGame = function switchGame(gameNum, btnEl) {
-    SoundFX.playClick();
-    [2, 3, 4].forEach((n) => {
+  /* --- 6. ეკრანი 4: მინი-თამაშები (მასწავლებლის მიერ კონტროლირებადი გადასვლა) --- */
+  function loadLocalActiveGame() {
+    try {
+      const raw = localStorage.getItem(ACTIVE_GAME_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      const g = parsed && Number(parsed.game);
+      if (GAME_ORDER.includes(g)) {
+        return { game: g, updatedAt: Number(parsed.updatedAt) || 0 };
+      }
+    } catch (_) {}
+    return { game: 2, updatedAt: 0 };
+  }
+
+  function saveLocalActiveGame(gameNum, updatedAt) {
+    try {
+      localStorage.setItem(ACTIVE_GAME_STORAGE_KEY, JSON.stringify({ game: gameNum, updatedAt: updatedAt || 0 }));
+    } catch (_) {}
+  }
+
+  function applyActiveGameUI(gameNum, playTransitionSound) {
+    const safeGame = GAME_ORDER.includes(gameNum) ? gameNum : 2;
+    const prevGame = currentActiveGame;
+    currentActiveGame = safeGame;
+
+    GAME_ORDER.forEach((n) => {
       const el = document.getElementById('game-' + n);
-      if (el) el.hidden = n !== gameNum;
+      if (el) el.hidden = n !== safeGame;
     });
-    document.querySelectorAll('.game-tab-btn').forEach((b) => b.classList.remove('active'));
-    if (btnEl) btnEl.classList.add('active');
-    if (activeRole === 'student') updateRoleUI('student');
+
+    document.querySelectorAll('.game-tab-btn').forEach((b) => {
+      const tabGame = Number(b.dataset.game);
+      b.classList.toggle('active', tabGame === safeGame);
+    });
+
+    const title = GAME_TITLES[safeGame] || '';
+    const teacherLabel = document.getElementById('teacherActiveGameLabel');
+    if (teacherLabel) {
+      teacherLabel.textContent = `აქტიური თამაში ყველა მოსწავლისთვის: ${title}`;
+    }
+
+    const studentTitle = document.getElementById('studentActiveGameTitle');
+    if (studentTitle) {
+      studentTitle.textContent = title;
+    }
+
+    const prevBtn = document.getElementById('prevGameStepBtn');
+    const nextBtn = document.getElementById('nextGameStepBtn');
+    if (prevBtn) prevBtn.disabled = safeGame === GAME_ORDER[0];
+    if (nextBtn) nextBtn.disabled = safeGame === GAME_ORDER[GAME_ORDER.length - 1];
+
+    document.querySelectorAll('.student-step-dot').forEach((dot) => {
+      const stepGame = Number(dot.dataset.game);
+      dot.classList.toggle('active', stepGame === safeGame);
+      dot.classList.toggle('done', stepGame < safeGame);
+    });
+
+    if (playTransitionSound && safeGame !== prevGame) {
+      const gamesScreen = document.getElementById('screen-games');
+      if (gamesScreen && gamesScreen.classList.contains('active')) {
+        SoundFX.playChime();
+      }
+    }
+  }
+
+  async function pushActiveGameToFirebase(gameNum, updatedAt) {
+    isSyncingActiveGame = true;
+    try {
+      await fetch(ACTIVE_GAME_DB_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game: gameNum, updatedAt })
+      });
+    } catch (_) {
+    } finally {
+      isSyncingActiveGame = false;
+    }
+  }
+
+  async function syncActiveGameFromFirebase() {
+    if (isSyncingActiveGame) return;
+    try {
+      const res = await fetch(ACTIVE_GAME_DB_URL, { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (isSyncingActiveGame || !json) return;
+
+      const remoteGame = typeof json === 'number' ? json : Number(json.game);
+      const remoteUpdatedAt = typeof json === 'object' && json.updatedAt ? Number(json.updatedAt) : 0;
+      if (!GAME_ORDER.includes(remoteGame)) return;
+
+      if (activeRole === 'monitor' && activeGameUpdatedAt > 0 && remoteUpdatedAt < activeGameUpdatedAt) {
+        return;
+      }
+
+      activeGameUpdatedAt = Math.max(activeGameUpdatedAt, remoteUpdatedAt);
+      saveLocalActiveGame(remoteGame, activeGameUpdatedAt);
+
+      if (remoteGame !== currentActiveGame) {
+        applyActiveGameUI(remoteGame, activeRole === 'student');
+      }
+    } catch (_) {}
+  }
+
+  function initActiveGameSync() {
+    const local = loadLocalActiveGame();
+    activeGameUpdatedAt = local.updatedAt || 0;
+    applyActiveGameUI(local.game, false);
+    syncActiveGameFromFirebase();
+    if (!activeGamePollTimer) {
+      activeGamePollTimer = setInterval(syncActiveGameFromFirebase, 1500);
+    }
+  }
+
+  window.switchGame = function switchGame(gameNum, btnEl, options) {
+    const fromRemote = Boolean(options && options.fromRemote);
+    if (activeRole === 'student' && !fromRemote) {
+      return;
+    }
+
+    const safeGame = GAME_ORDER.includes(Number(gameNum)) ? Number(gameNum) : 2;
+    if (!fromRemote) {
+      SoundFX.playClick();
+    }
+
+    applyActiveGameUI(safeGame, fromRemote);
+    if (activeRole) {
+      syncGameRolePanels(activeRole);
+    }
+
+    if (!fromRemote) {
+      activeGameUpdatedAt = Date.now();
+      saveLocalActiveGame(safeGame, activeGameUpdatedAt);
+      pushActiveGameToFirebase(safeGame, activeGameUpdatedAt);
+    }
+  };
+
+  window.stepActiveGame = function stepActiveGame(delta) {
+    if (activeRole === 'student') return;
+    const idx = GAME_ORDER.indexOf(currentActiveGame);
+    const nextIdx = Math.max(0, Math.min(GAME_ORDER.length - 1, idx + delta));
+    if (nextIdx === idx) return;
+    window.switchGame(GAME_ORDER[nextIdx]);
   };
 
   /* თამაში 1: შეადარე და დააწყვილე (Drag & Drop + დაწკაპუნება) */
@@ -590,5 +757,6 @@
   initMatchGame();
   initQuizGame();
   initCardKeyboardNav();
+  initActiveGameSync();
   initRoleGate();
 })();

@@ -449,7 +449,13 @@ button {
 body.role-student .hero-banner,
 body.role-student #playHeroVideoBtn,
 body.role-student .geo-video-panel,
-body.role-student .country-card .video-slot {
+body.role-student .country-card .video-slot,
+body.role-student .games-tabs,
+body.role-student #teacherGameControlBar {
+  display: none !important;
+}
+
+body.role-teacher #studentActiveGameBanner {
   display: none !important;
 }
 
@@ -1291,6 +1297,128 @@ body.role-student .country-card {
   color: #fff;
 }
 
+.teacher-game-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: linear-gradient(135deg, #FFF8EC 0%, #FFFFFF 100%);
+  border: 2.5px solid var(--gold-accent);
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.teacher-game-control-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-control-badge {
+  background: var(--red-festive);
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.teacher-active-game-label {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--green-dark);
+}
+
+.teacher-game-step-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-game-step-btns button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.student-active-game-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--green-soft);
+  border: 2.5px solid var(--green-dark);
+  border-radius: 18px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.student-game-banner-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.student-game-pill {
+  background: var(--green-dark);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.student-game-banner-main strong {
+  font-size: 1.12rem;
+  color: var(--green-dark);
+}
+
+.student-game-note {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.student-game-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.student-step-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #B7D3C0;
+  color: var(--text-muted);
+  font-weight: 800;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.student-step-dot.done {
+  background: #DCEEE2;
+  border-color: var(--green-dark);
+  color: var(--green-dark);
+}
+
+.student-step-dot.active {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  color: #FFFFFF;
+  box-shadow: 0 4px 10px rgba(30, 86, 49, 0.25);
+}
+
 .game-area {
   background: var(--card-white);
   border-radius: var(--radius-lg);
@@ -1820,18 +1948,345 @@ body.role-student .country-card {
   line-height: 1.4;
 }
 
+/* ეკრანი 3.5: მზე, დედამიწა და ახალი წელი */
+body.is-earth-sim-active .app-main {
+  max-width: 100%;
+  width: 100%;
+  padding: 14px 24px 26px;
+}
+
+#screen-earth-sim:fullscreen {
+  background: var(--bg-cream);
+  padding: 18px 26px 26px;
+  overflow-y: auto;
+}
+
+.earth-sim-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.earth-fullscreen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  flex: 0 0 auto;
+  font-size: 0.94rem;
+}
+
+.earth-sim-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.earth-sim-stage-card {
+  padding: 14px 16px;
+}
+
+.earth-sim-canvas-wrap {
+  width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 3px solid var(--gold-accent);
+  background: #13243B;
+  box-shadow: 0 12px 28px rgba(19, 36, 59, 0.16);
+}
+
+#earthSimCanvas {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+}
+
+.earth-sim-slider-box {
+  margin-top: 16px;
+  padding: 14px 16px;
+  background: var(--bg-cream);
+  border: 2px solid var(--border-soft);
+  border-radius: 16px;
+}
+
+.earth-sim-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.earth-slider-label {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--green-dark);
+}
+
+.earth-slider-badge {
+  background: var(--gold-soft);
+  border: 1.5px solid var(--gold-accent);
+  color: #6B4608;
+  font-weight: 800;
+  font-size: 0.94rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.earth-time-slider {
+  width: 100%;
+  accent-color: var(--green-dark);
+  height: 10px;
+  cursor: pointer;
+}
+
+.earth-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.earth-sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.earth-sim-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  font-size: 0.96rem;
+}
+
+.earth-sim-step-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.earth-step-btn {
+  padding: 10px 15px;
+  font-size: 0.94rem;
+  flex: 0 0 auto;
+}
+
+.earth-mute-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  flex: 0 0 auto;
+}
+
+.earth-mute-btn[aria-pressed="true"] {
+  background: #F4EFE8;
+  border-color: #C9BFB2;
+  color: var(--text-muted);
+}
+
+.earth-sim-side {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.25fr) minmax(300px, 1.15fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.earth-clocks-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.earth-clock-box {
+  background: var(--card-white);
+  border-radius: 18px;
+  padding: 16px;
+  border: 2.5px solid var(--border-soft);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+
+.earth-clock-box.is-georgia {
+  border-color: var(--red-festive);
+  background: linear-gradient(160deg, #FFFDF9 0%, #FCECEC 100%);
+}
+
+.earth-clock-box.is-target {
+  border-color: var(--green-dark);
+  background: linear-gradient(160deg, #FFFDF9 0%, #E8F3EC 100%);
+}
+
+.earth-clock-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.earth-digital-digits {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-clock-box.is-georgia .earth-digital-digits {
+  color: var(--red-festive);
+}
+
+.earth-clock-box.is-target .earth-digital-digits {
+  color: var(--green-dark);
+}
+
+.earth-clock-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.earth-info-card {
+  border: 2.5px solid var(--gold-accent);
+  background: linear-gradient(155deg, #FFFDF9 0%, #FDF5E6 100%);
+}
+
+.earth-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.earth-info-badge {
+  background: var(--red-festive);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.earth-info-utc {
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--green-dark);
+  background: var(--green-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.earth-info-card h3 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+}
+
+.earth-info-card p {
+  font-size: 1.02rem;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+.earth-countries-title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 10px;
+}
+
+.earth-countries-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.earth-country-chip {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border-soft);
+  background: var(--bg-cream);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.earth-country-chip:hover {
+  border-color: var(--gold-accent);
+  transform: translateY(-1px);
+}
+
+.earth-country-chip.active {
+  border-color: var(--green-dark);
+  background: var(--green-soft);
+}
+
+.earth-chip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.92rem;
+  color: var(--green-dark);
+}
+
+.earth-chip-utc {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #7D520A;
+  background: var(--gold-soft);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.earth-chip-sub {
+  margin-top: 3px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
 /* ადაპტიური დიზაინი (პლანშეტი და მობილური) */
 @media (max-width: 1024px) {
   .menu-grid,
   .world-grid {
     grid-template-columns: repeat(2, 1fr);
   }
-  .geo-layout {
+  .geo-layout,
+  .earth-sim-layout,
+  .earth-sim-side {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 720px) {
+  .earth-clocks-card,
+  .earth-countries-list {
+    grid-template-columns: 1fr;
+  }
+  .earth-slider-scale {
+    font-size: 0.7rem;
+  }
   .site-header {
     position: relative;
     padding: 12px 16px;
