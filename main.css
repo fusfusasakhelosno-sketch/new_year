@@ -639,8 +639,189 @@ body.role-student .country-card {
 }
 
 .map-panel,
-.regions-overview-panel {
+.regions-overview-panel,
+.old-newyear-panel {
   grid-column: 1 / -1;
+}
+
+/* ქართული ძველით ახალი წელი (14 იანვარი) */
+.old-newyear-panel {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FDF5E6 100%);
+  border: 2.5px solid var(--gold-accent);
+}
+
+.old-ny-badge {
+  display: inline-block;
+  background: var(--red-festive);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.old-ny-calendar-compare {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+  margin: 18px 0 20px;
+}
+
+.old-ny-date-card {
+  background: #FFFFFF;
+  border: 2px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 16px 18px;
+  height: 100%;
+}
+
+.old-ny-date-card.is-jan1 {
+  border-color: rgba(30, 86, 49, 0.35);
+}
+
+.old-ny-date-card.is-jan14 {
+  border-color: var(--red-festive);
+  background: #FFF9F8;
+}
+
+.old-ny-date-num {
+  display: inline-block;
+  font-size: 0.86rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+  margin-bottom: 8px;
+}
+
+.old-ny-date-card.is-jan14 .old-ny-date-num {
+  background: var(--red-soft);
+  color: var(--red-festive);
+}
+
+.old-ny-date-card strong {
+  display: block;
+  font-size: 1.08rem;
+  color: var(--green-dark);
+  margin-bottom: 4px;
+}
+
+.old-ny-date-card p {
+  font-size: 0.96rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.old-ny-bridge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.old-ny-diff-pill {
+  background: var(--gold-accent);
+  color: #1A241E;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.old-ny-bridge small {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.old-ny-symbols-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.old-ny-symbol-card {
+  background: #FFFFFF;
+  border: 2px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card);
+}
+
+.old-ny-svg-box {
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: var(--bg-cream);
+  border: 2px solid var(--gold-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.old-ny-tag {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--red-festive);
+  margin-bottom: 4px;
+}
+
+.old-ny-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.old-ny-card-content h3 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+}
+
+.old-ny-card-content p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.old-ny-map-link {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--green-dark);
+  background: var(--green-soft);
+  color: var(--green-dark);
+  font-weight: 800;
+  font-size: 0.86rem;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.old-ny-map-link:hover {
+  background: var(--green-dark);
+  color: #FFFFFF;
+}
+
+@media (max-width: 960px) {
+  .old-ny-calendar-compare,
+  .old-ny-symbols-grid {
+    grid-template-columns: 1fr;
+  }
+  .old-ny-bridge svg {
+    transform: rotate(90deg);
+  }
 }
 
 .panel {
@@ -1270,6 +1451,427 @@ body.role-student .country-card {
 .country-body p {
   color: var(--text-muted);
   font-size: 1.02rem;
+}
+
+/* ჩინური კალენდარი: 12 ცხოველის წრე */
+.chinese-calendar-wrap {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.chinese-intro-panel {
+  background: linear-gradient(155deg, #FFFDF9 0%, #FDF5E6 100%);
+  border: 2.5px solid var(--gold-accent);
+}
+
+.chinese-pill-tag {
+  display: inline-block;
+  background: var(--red-festive);
+  color: #FFFFFF;
+  font-size: 0.84rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.chinese-intro-panel h3 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 6px;
+}
+
+.chinese-intro-text {
+  color: var(--text-muted);
+  font-size: 1.04rem;
+  margin-bottom: 16px;
+}
+
+.chinese-transition-grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.chinese-year-card {
+  text-align: left;
+  background: #FFFFFF;
+  border: 2.5px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.chinese-year-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card);
+}
+
+.chinese-year-card.is-farewell {
+  border-color: rgba(200, 62, 59, 0.45);
+}
+
+.chinese-year-card.is-coming {
+  border-color: var(--green-dark);
+  background: #F7FCF8;
+}
+
+.chinese-year-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red-festive);
+  margin-bottom: 8px;
+}
+
+.chinese-year-badge.is-gold {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.chinese-year-card-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chinese-year-icon {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  width: 68px;
+  height: 68px;
+  border-radius: 16px;
+  background: #FFF9EE;
+  border: 2px solid var(--gold-accent);
+}
+
+.zodiac-crop-img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+.chinese-year-card h4 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 4px;
+}
+
+.chinese-year-card p {
+  font-size: 0.94rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  margin: 0;
+}
+
+.chinese-transition-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  font-weight: 800;
+  color: #7D520A;
+  font-size: 0.86rem;
+}
+
+.chinese-transition-arrow small {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.zodiac-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 1.05fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.zodiac-wheel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.zodiac-wheel-caption {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--green-dark);
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.zodiac-poster-stage {
+  position: relative;
+  width: min(560px, 100%);
+  margin: 0 auto;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 3px solid var(--gold-accent);
+  box-shadow: var(--shadow-soft);
+  background: #FFF9EE;
+}
+
+.zodiac-poster-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  pointer-events: none;
+}
+
+.zodiac-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 24px;
+  border: 2.5px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, transform 0.16s ease;
+  z-index: 3;
+}
+
+.zodiac-hotspot:hover {
+  border-color: rgba(229, 169, 60, 0.9);
+  background: rgba(255, 248, 225, 0.14);
+}
+
+.zodiac-hotspot.active {
+  border-color: var(--red-festive);
+  background: rgba(255, 248, 225, 0.18);
+  box-shadow: 0 0 0 4px rgba(229, 169, 60, 0.55), inset 0 0 18px rgba(229, 169, 60, 0.25);
+  z-index: 5;
+}
+
+.zodiac-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.zodiac-finder-box {
+  background: var(--bg-cream);
+  border: 2px solid var(--border-soft);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.zodiac-finder-box h4 {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 4px;
+}
+
+.zodiac-finder-hint {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.zodiac-year-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.zodiac-year-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 2px solid #D5E0D8;
+  background: #FFFFFF;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--green-dark);
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.zodiac-year-btn:hover {
+  border-color: var(--gold-accent);
+}
+
+.zodiac-year-btn.active {
+  background: var(--green-dark);
+  border-color: var(--green-dark);
+  color: #FFFFFF;
+}
+
+.zodiac-custom-year-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.zodiac-custom-label {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-main);
+}
+
+.zodiac-year-input {
+  width: 112px;
+  padding: 8px 12px;
+}
+
+.zodiac-check-btn {
+  padding: 9px 18px;
+  font-size: 0.92rem;
+}
+
+.zodiac-detail-card {
+  background: #FFFFFF;
+  border: 2.5px solid var(--green-dark);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.zodiac-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.zodiac-detail-icon {
+  position: relative;
+  overflow: hidden;
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  background: #FFF9EE;
+  border: 2.5px solid var(--gold-accent);
+  flex-shrink: 0;
+}
+
+.zodiac-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.zodiac-order-badge,
+.zodiac-year-tag {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.zodiac-order-badge {
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.zodiac-year-tag {
+  background: var(--red-soft);
+  color: var(--red-festive);
+}
+
+.zodiac-detail-head h4 {
+  font-size: 1.32rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin: 0;
+}
+
+.zodiac-traits-line {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--red-festive);
+  margin-bottom: 6px;
+}
+
+.zodiac-detail-desc {
+  font-size: 1rem;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.zodiac-cycle-box {
+  background: var(--bg-cream);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.zodiac-cycle-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--green-dark);
+  margin-bottom: 8px;
+}
+
+.zodiac-repeat-years {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.zodiac-repeat-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-soft);
+  font-weight: 800;
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+
+.zodiac-repeat-pill.is-current {
+  background: var(--gold-accent);
+  border-color: #9A6B16;
+  color: #1A241E;
+}
+
+.zodiac-repeat-arrow {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.zodiac-lunar-note {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+@media (max-width: 960px) {
+  .chinese-transition-grid,
+  .zodiac-layout {
+    grid-template-columns: 1fr;
+  }
+  .chinese-transition-arrow {
+    transform: rotate(90deg);
+    margin: 4px auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .zodiac-hotspot {
+    border-radius: 14px;
+    border-width: 2px;
+  }
 }
 
 /* ეკრანი 4: თამაშები */
