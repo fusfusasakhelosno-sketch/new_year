@@ -2551,10 +2551,11 @@ body.role-student .country-card {
 }
 
 /* ეკრანი 3.5: მზე, დედამიწა და ახალი წელი */
-body.is-earth-sim-active .app-main {
+body.is-earth-sim-active .app-main,
+body.is-games-active.is-decor-game-active .app-main {
   max-width: 100%;
   width: 100%;
-  padding: 14px 24px 26px;
+  padding: 14px 20px 24px;
 }
 
 #screen-earth-sim:fullscreen {

@@ -136,6 +136,7 @@
       btn.classList.toggle('active', btn.dataset.screen === screenId);
     });
     document.body.classList.toggle('is-earth-sim-active', screenId === 'earth-sim');
+    document.body.classList.toggle('is-games-active', screenId === 'games');
 
     if (screenId === 'home') {
       sayMascot(
@@ -430,6 +431,7 @@
     const safeGame = GAME_ORDER.includes(gameNum) ? gameNum : 2;
     const prevGame = currentActiveGame;
     currentActiveGame = safeGame;
+    document.body.classList.toggle('is-decor-game-active', safeGame === 5);
 
     GAME_ORDER.forEach((n) => {
       const el = document.getElementById('game-' + n);

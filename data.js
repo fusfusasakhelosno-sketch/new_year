@@ -331,6 +331,24 @@ const APP_DATA = {
           <line x1="40" y1="52" x2="40" y2="58" stroke="#E5A93C" stroke-width="2.5"/>
         </svg>
       `
+    },
+    {
+      id: 'britain',
+      name: 'დიდი ბრიტანეთი',
+      tradition: 'ბიგ-ბენის ზარები და ფოიერვერკი',
+      youtubeId: 'r2s4D1SqodQ',
+      youtubeUrl: 'https://youtu.be/r2s4D1SqodQ',
+      desc: 'ლონდონში ახალ წელს ბიგ-ბენის თორმეტ ზარს უსმენენ, ცა კი ათასობით ფოიერვერკით ნათდება და მეგობრები ერთად მღერიან.',
+      iconSvg: `
+        <svg viewBox="0 0 80 60" width="76" height="56">
+          <rect x="31" y="16" width="18" height="34" rx="2" fill="#FDF8F2" stroke="#E5A93C" stroke-width="2"/>
+          <polygon points="40,5 29,16 51,16" fill="#C83E3B" stroke="#E5A93C" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="40" cy="27" r="6" fill="#E5A93C" stroke="#1E5631" stroke-width="1.8"/>
+          <path d="M40 27 V23.5 M40 27 L42.5 27" stroke="#1E5631" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="3" fill="#FFD54F"/><circle cx="62" cy="18" r="3" fill="#FF6B6B"/>
+          <circle cx="14" cy="30" r="2.2" fill="#9EE0FF"/><circle cx="66" cy="30" r="2.2" fill="#FFD54F"/>
+        </svg>
+      `
     }
   ],
 
